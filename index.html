@@ -1481,6 +1481,21 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='pomo-reset'){ clearInterval(pomoTimer); pomoTimer=null; pomoLeft=pomoMode==='focus'?25*60:5*60; renderWidgets(); }
   else if(act==='pomo-mode'){ clearInterval(pomoTimer); pomoTimer=null; pomoMode=pomoMode==='focus'?'break':'focus'; pomoLeft=pomoMode==='focus'?25*60:5*60; renderWidgets(); }
   else if(act==='hide'){ if(!state.hiddenWidgets.includes(id)) state.hiddenWidgets.push(id); save(); renderWidgets(); renderToggles(); toast('Widget ocultado'); }
+  else if(act==='sim-open'){ openSim(btn.dataset.subject); }
+  else if(act==='sim-ans'){
+    const sim=simGet(currentSimSubject); sim.answers[+btn.dataset.i]=+btn.dataset.n; save(); renderWidgets();
+  }
+  else if(act==='sim-prev'){
+    const sim=simGet(currentSimSubject); if(sim.current>0){ sim.current--; save(); renderWidgets(); }
+  }
+  else if(act==='sim-next'){
+    const sim=simGet(currentSimSubject), total=(SIM_BANK[currentSimSubject]||[]).length;
+    if(sim.current<total-1){ sim.current++; save(); renderWidgets(); }
+    else simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
+  }
+  else if(act==='sim-ask-back') simAsk('¿SEGURO QUE QUIERE REGRESA AL MENÚ?',()=>{ currentSimSubject=null; currentView='estudiar'; renderWidgets(); },false);
+  else if(act==='sim-ask-finish') simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
+  else if(act==='sim-review') showSimReview();
   else if(act==='study-start'){ startStudy(btn.dataset.subject); }
   else if(act==='py-phase'){ startLesson(btn.dataset.id,false); }
   else if(act==='py-daily'){ startLesson(null,true); }
