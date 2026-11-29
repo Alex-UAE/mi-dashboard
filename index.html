@@ -1415,6 +1415,7 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='pomo-reset'){ clearInterval(pomoTimer); pomoTimer=null; pomoLeft=pomoMode==='focus'?25*60:5*60; renderWidgets(); }
   else if(act==='pomo-mode'){ clearInterval(pomoTimer); pomoTimer=null; pomoMode=pomoMode==='focus'?'break':'focus'; pomoLeft=pomoMode==='focus'?25*60:5*60; renderWidgets(); }
   else if(act==='hide'){ if(!state.hiddenWidgets.includes(id)) state.hiddenWidgets.push(id); save(); renderWidgets(); renderToggles(); toast('Widget ocultado'); }
+  else if(act==='study-start'){ startStudy(btn.dataset.subject); }
   else if(act==='py-phase'){ startLesson(btn.dataset.id,false); }
   else if(act==='py-daily'){ startLesson(null,true); }
   else if(act==='att-status'){
