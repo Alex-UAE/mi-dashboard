@@ -1285,8 +1285,8 @@ const WIDGETS = {
       return `<div class="rounded-xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
         <div class="flex justify-between gap-2"><div class="text-sm font-bold leading-tight">${esc(e.subject)}</div><div class="text-[10px] shrink-0" style="color:var(--muted)">${esc(e.date)}</div></div>
         <div data-exam-countdown="${e.date}T${e.time}:00" class="text-xl font-extrabold tabular-nums mt-2" style="color:var(--wc)">—</div>
-        <div class="text-[10px] mt-1" style="color:var(--muted)">${pct!==null?'Mejor resultado: '+pct+'%':bank?bank.q.length+' preguntas + escritura':'Sin banco de preguntas'}</div>
-        ${bank?`<button class="btn btn-sm w-full mt-3" data-act="study-start" data-subject="${esc(e.subject)}">Hacer test aleatorio</button>`:''}
+        <div class="text-[10px] mt-1" style="color:var(--muted)">Detalle: pregunta, ejercicio, práctica y gráfico · ${SIM_BANK[e.subject]?.length||0} preguntas${pct!==null?' · Nota: '+pct+'%':''}</div>
+        <button class="btn btn-sm w-full mt-3 flex items-center justify-center gap-2" data-act="sim-open" data-subject="${esc(e.subject)}">Entrar al simulacro ${icon('play','h-4 w-4')}</button>
       </div>`;
     }).join('');
     return `<div class="text-xs mb-4" style="color:var(--muted)">Preguntas de opción múltiple (a–e) y escritura, elegidas al azar de tus materiales de Moodle.</div>
