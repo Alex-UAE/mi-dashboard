@@ -1739,6 +1739,18 @@ $('#addWidgetList').addEventListener('click', e=>{
 });
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='manual-save'){
+    if(!canUseNetwork()){ updateFbStatus('Sin conexión o sin Wi-Fi',true); toast('Conecta el Wi-Fi para guardar'); return; }
+    updateFbStatus('Guardando cambios…');
+    fbPush().then(()=>toast('✓ Cambios guardados en la nube')).catch(err=>{ updateFbStatus('Error: '+err.message,true); toast('No se pudo guardar'); });
+    return;
+  }
+  if(b.dataset.act==='manual-load'){
+    if(!canUseNetwork()){ updateFbStatus('Sin conexión o sin Wi-Fi',true); toast('Conecta el Wi-Fi para cargar'); return; }
+    updateFbStatus('Cargando cambios…');
+    fbPull(false).then(async()=>{ try{ await fetchSpotifyConfig(); }catch(e){} toast('✓ Cambios cargados'); }).catch(err=>{ updateFbStatus('Error: '+err.message,true); toast('No se pudo cargar'); });
+    return;
+  }
   if(b.dataset.act==='ini-up'||b.dataset.act==='ini-down'){
     const id=b.dataset.id;
     const ids=state.widgetOrder.filter(x=>WIDGETS[x]&&widgetViews(x).includes('inicio'));
