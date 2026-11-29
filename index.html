@@ -1755,6 +1755,17 @@ $('#studyModal').addEventListener('click', e=>{
   else if(b.dataset.act==='st-close') closeStudy();
 });
 $('#studyModal').addEventListener('input', e=>{ if(e.target.dataset?.stWrite!==undefined) studyAnswers['w'+e.target.dataset.stWrite]=e.target.value; });
+function checkExamNotices(){
+  if(!state.notify?.enabled || Notification.permission!=='granted') return;
+  [...EXAMS,...(state.examsExtra||[])].forEach(e=>{
+    const t=new Date(e.date+'T'+e.time+':00').getTime();
+    const diff=t-Date.now();
+    if(diff>0 && diff<=24*3600000 && !(state.examNotified||[]).includes(e.id)){
+      fireNotify('Examen mañana: '+e.subject, e.date+' '+e.time+' · ¡repasa con Estudiar!');
+      state.examNotified.push(e.id); save();
+    }
+  });
+}
 function updateExamCountdowns(){
   $$('[data-exam-countdown]').forEach(el=>{
     const target=new Date(el.dataset.examCountdown).getTime();
