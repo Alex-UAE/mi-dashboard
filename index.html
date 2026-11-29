@@ -2220,6 +2220,16 @@ $('#avatarInput').addEventListener('change', e=>{
   img.src=url;
 });
 $('#removeAvatar').addEventListener('click', ()=>{ state.profile.avatar=''; save(); renderAvatarPreview(); renderSideProfile(); renderWidgets(); });
+$('#bannerInput').addEventListener('change', e=>{
+  const file=e.target.files?.[0]; if(!file||!file.type.startsWith('image/')){toast('Selecciona una imagen');return;}
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{ URL.revokeObjectURL(url); const c=document.createElement('canvas'); c.width=900; c.height=300;
+    const x=c.getContext('2d'), scale=Math.max(900/img.width,300/img.height), w=img.width*scale, h=img.height*scale;
+    x.drawImage(img,(900-w)/2,(300-h)/2,w,h); state.profile.banner=c.toDataURL('image/jpeg',.75);
+    save(); renderWidgets(); toast('Banner actualizado'); };
+  img.src=url;
+});
+$('#removeBanner').addEventListener('click', ()=>{ state.profile.banner=''; save(); renderWidgets(); });
 $('#saveProfile').addEventListener('click', ()=>{
   state.profile.name=$('#profName').value.trim()||'Admin'; state.profile.role=$('#profRole').value.trim(); state.profile.bio=$('#profBio').value.trim();
   ['facebook','instagram','tiktok','x','youtube','whatsapp','linkedin'].forEach(n=>{ const el=$('#soc-'+n); if(el) state.social[n]=el.value.trim(); });
