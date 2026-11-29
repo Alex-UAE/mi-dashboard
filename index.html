@@ -2107,6 +2107,13 @@ function showSimReview(){
   }).join('')+'<button class="btn btn-sm w-full mt-3" data-act="st-close">Cerrar</button>';
   $('#studyModal').classList.remove('hidden'); $('#studyModal').classList.add('flex');
 }
+function simRetry(){
+  const sub=currentSimSubject, sim=simGet(sub);
+  sim.variant=(sim.variant||0)+1;
+  SIM_BANK[sub]=buildSim(sub,sim.variant);
+  sim.answers={}; sim.current=0; sim.done=false; sim.correct=0; sim.score=undefined;
+  save(); renderWidgets(); toast('Nuevas preguntas cargadas');
+}
 function simAsk(title,onYes,withReview){
   $('#simConfirmTitle').textContent=title;
   $('#simReview').classList.toggle('hidden',!withReview);
