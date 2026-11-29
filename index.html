@@ -1546,9 +1546,8 @@ const WIDGETS = {
       const ans=sim.answers?.[i];
       return `<div class="rounded-xl p-3" style="background:var(--panel2);border:1px solid var(--border)">
         <div class="text-xs font-semibold mb-2">${i+1}. ${esc(q.q)}</div>
-        ${q.type==='choice'
-          ? `<div class="grid gap-1">${q.o.map((o,n)=>`<button data-act="sim-ans" data-i="${i}" data-n="${n}" ${i<sim.current?'disabled':''} class="text-left rounded px-2 py-1.5 text-[11px] border" style="background:${ans===n?'var(--accent-soft)':'transparent'};color:${ans===n?'var(--text)':'var(--muted)'};border-color:${ans===n?'var(--accent)':'var(--border)'}">${STUDY_LETTERS[n]}) ${esc(o)}</button>`).join('')}</div>`
-          : `<textarea class="input" rows="2" data-sim-write="${i}" ${i<sim.current?'disabled':''} placeholder="Escribe tu respuesta...">${esc(ans!==undefined&&typeof ans==='string'?ans:'')}</textarea>`}
+        ${q.code?`<pre class="mb-2 rounded-lg p-2.5 text-[11px] leading-relaxed whitespace-pre-wrap overflow-x-auto" style="background:#000;border:1px solid var(--border);color:#a7f3d0">${esc(q.code)}</pre>`:''}
+        <div class="grid gap-1">${q.o.map((o,n)=>`<button data-act="sim-ans" data-i="${i}" data-n="${n}" ${i<sim.current?'disabled':''} class="text-left rounded px-2 py-1.5 text-[11px] border" style="background:${ans===n?'var(--accent-soft)':'transparent'};color:${ans===n?'var(--text)':'var(--muted)'};border-color:${ans===n?'var(--accent)':'var(--border)'}">${STUDY_LETTERS[n]}) ${esc(o)}</button>`).join('')}</div>
         ${i<sim.current?`<div class="text-[10px] mt-1" style="color:#22c55e">✓ Respondida (no se puede repetir)</div>`:''}
       </div>`;
     }).join('')}</div>
