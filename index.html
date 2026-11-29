@@ -2411,7 +2411,7 @@ function mountIcons(){
 }
 function enterApp(){
   // Mantener el login visible hasta tener los datos de Firebase: un solo repintado
-  mountIcons(); updateNetChip(); checkVersion();
+  applyTheme(); mountIcons(); updateNetChip(); checkVersion();
   let lastPullAt=0;
   const tryPull=()=>{
     const s=state.sync||{}; if(!canUseNetwork()||!s.autoSync||syncing)return;
