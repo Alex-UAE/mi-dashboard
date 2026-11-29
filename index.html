@@ -1246,6 +1246,20 @@ const WIDGETS = {
         <button class="btn btn-sm sm:col-span-3" type="submit">${icon('plus','h-4 w-4')} Agregar examen</button>
       </form>`;
   }},
+  estudiar: { view:'estudiar', title:'Estudiar para exámenes', icon:'code', span:'md:col-span-12', render(){
+    const cards=EXAMS.map(e=>{
+      const bank=STUDY_BANK[e.subject], score=(state.studyScores||{})[e.subject];
+      const pct=score?Math.round(score.correct/Math.max(1,score.total)*100):null;
+      return `<div class="rounded-xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
+        <div class="flex justify-between gap-2"><div class="text-sm font-bold leading-tight">${esc(e.subject)}</div><div class="text-[10px] shrink-0" style="color:var(--muted)">${esc(e.date)}</div></div>
+        <div data-exam-countdown="${e.date}T${e.time}:00" class="text-xl font-extrabold tabular-nums mt-2" style="color:var(--wc)">—</div>
+        <div class="text-[10px] mt-1" style="color:var(--muted)">${pct!==null?'Mejor resultado: '+pct+'%':bank?bank.q.length+' preguntas + escritura':'Sin banco de preguntas'}</div>
+        ${bank?`<button class="btn btn-sm w-full mt-3" data-act="study-start" data-subject="${esc(e.subject)}">Hacer test aleatorio</button>`:''}
+      </div>`;
+    }).join('');
+    return `<div class="text-xs mb-4" style="color:var(--muted)">Preguntas de opción múltiple (a–e) y escritura, elegidas al azar de tus materiales de Moodle.</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cards}</div>`;
+  }},
   ia: { view:'ia', title:'Asistente IA', icon:'sparkles', span:'md:col-span-12', render(){
     if(!state.ai.key) return `<div class="flex flex-col sm:flex-row items-center gap-4 py-2"><div class="flex h-12 w-12 items-center justify-center rounded-xl" style="background:var(--accent-soft);color:var(--accent)">${icon('sparkles')}</div>
       <div class="flex-1"><div class="text-sm font-bold">Activa tu asistente</div><p class="text-xs mt-1" style="color:var(--muted)">Pega una clave de Gemini en Ajustes → Seguridad e IA.</p></div>
