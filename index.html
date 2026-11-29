@@ -260,6 +260,10 @@
           <p class="text-xs mt-1.5 leading-relaxed" style="color:var(--muted)">Tus datos se guardan en tu base de Firebase. <b>No hay token ni clave que configurar</b>: basta con abrir la app en cualquier dispositivo. Funciona solo con Wi‑Fi; sin conexión sigues usando la app normalmente.</p>
         </div>
         <div class="flex flex-wrap gap-2 mb-4">
+          <button class="btn btn-sm" data-act="manual-save"><span data-icon="upload"></span> Guardar cambios (subir)</button>
+          <button class="btn btn-ghost btn-sm" data-act="manual-load"><span data-icon="download"></span> Cargar cambios (bajar)</button>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-4">
           <button class="btn btn-sm" id="fbSave"><span data-icon="refresh"></span> Sincronizar ahora</button>
           <button class="btn btn-ghost btn-sm" id="fbPush"><span data-icon="upload"></span> Subir datos</button>
           <button class="btn btn-ghost btn-sm" id="fbPull"><span data-icon="download"></span> Descargar datos</button>
