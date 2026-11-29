@@ -221,7 +221,13 @@
       </section>
 
       <section class="tab-panel" data-panel="perfil">
-        <div class="flex items-center gap-4 mb-5"><div id="avatarPreview" class="h-16 w-16 rounded-full overflow-hidden flex items-center justify-center text-xl font-bold shrink-0" style="background:var(--accent-soft);color:var(--accent)"></div><div><label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="user"></span> Cambiar foto<input type="file" id="avatarInput" accept="image/*" class="hidden"></label><button class="btn btn-ghost btn-sm ml-2" id="removeAvatar">Quitar</button><p class="text-[11px] mt-2" style="color:var(--muted)">Se guarda en este navegador.</p></div></div>
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <div id="avatarPreview" class="h-16 w-16 rounded-full overflow-hidden flex items-center justify-center text-xl font-bold shrink-0" style="background:var(--accent-soft);color:var(--accent)"></div>
+          <label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="user"></span> Foto<input type="file" id="avatarInput" accept="image/*" class="hidden"></label>
+          <label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="chart"></span> Banner<input type="file" id="bannerInput" accept="image/*" class="hidden"></label>
+          <button class="btn btn-ghost btn-sm" id="removeBanner">Quitar banner</button>
+          <button class="btn btn-ghost btn-sm" id="removeAvatar">Quitar foto</button>
+        </div>
         <div class="grid sm:grid-cols-2 gap-4"><div><label class="label">Nombre</label><input id="profName" class="input"></div><div><label class="label">Rol / carrera</label><input id="profRole" class="input"></div><div class="sm:col-span-2"><label class="label">Biografía</label><textarea id="profBio" class="input" rows="2"></textarea></div></div>
         <div class="border-t mt-5 pt-4" style="border-color:var(--border)"><h4 class="text-sm font-bold mb-3">Mis redes sociales</h4>
           <div class="grid sm:grid-cols-2 gap-3">
