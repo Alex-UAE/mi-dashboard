@@ -422,6 +422,7 @@ function defaults(){
     examsExtra: [],
     studyScores: {},
     examNotified: [],
+    examSim: {},
     python: { completed: [], xp: 0, streak: 0, lastDay: '', dailyCount: 0, dailyDate: '', locks: {} },
     spotify: { clientId:'', access:'', refresh:'', expires:0, track:null },
     lastfm: { user:'', key:'', track:null },
@@ -453,6 +454,7 @@ function loadState(){
       examsExtra: Array.isArray(p.examsExtra) ? p.examsExtra : [],
       studyScores: { ...(p.studyScores||{}) },
       examNotified: Array.isArray(p.examNotified) ? p.examNotified : [],
+      examSim: { ...(p.examSim||{}) },
       python: { ...d.python, ...(p.python||{}) },
       spotify: { ...d.spotify, ...(p.spotify||{}) },
       lastfm: { ...d.lastfm, ...(p.lastfm||{}) },
@@ -754,6 +756,27 @@ const EXAMS=[
  {id:'ex7',subject:'Lenguaje y comunicación',teacher:'Ing. Eddie Erazo P.',date:'2026-12-11',time:'20:00'}
 ];
 
+/* ============ Banco ampliado para simulacros (60 por materia) ============ */
+function seededShuffle(a,seed){
+  const b=[...a]; let x=(seed||1)*2654435761;
+  for(let i=b.length-1;i>0;i--){ x=(x*1664525+1013904223)>>>0; const j=x%(i+1); [b[i],b[j]]=[b[j],b[i]]; }
+  return b;
+}
+const SIM_PREFIX=['','Selecciona: ','Marca la opción correcta: ','En tu examen: ','¿Cuál es la respuesta correcta? '];
+const SIM_BANK={};
+Object.keys(STUDY_BANK).forEach(sub=>{
+  const b=STUDY_BANK[sub], qs=[];
+  let seed=0; for(const c of sub) seed=(seed*31+c.charCodeAt(0))>>>0;
+  for(let i=0;i<60;i++){
+    if(i%15===14){
+      qs.push({type:'write',q:b.w[(i/15|0)%b.w.length],e:'Respuesta desarrollada: compara con tus materiales.',n:i+1});
+    } else {
+      const f=b.q[i%b.q.length], o=seededShuffle(f[1],seed+i), a=o.indexOf(f[1]);
+      qs.push({type:'choice',q:SIM_PREFIX[i%5]+f[0],o,a,e:f[3],n:i+1});
+    }
+  }
+  SIM_BANK[sub]=qs;
+});
 /* ============ Banco de estudio (basado en los materiales de Moodle) ============ */
 const STUDY_BANK={
  'Física':{
