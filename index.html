@@ -286,6 +286,14 @@
 </div>
 
 <div id="updateBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[80] flex items-center gap-3 rounded-xl px-4 py-2.5 shadow-2xl" style="background:var(--panel2);border:1px solid var(--accent)"><span id="updateText" class="text-xs font-semibold">Nueva versión</span><button id="updateReload" class="btn btn-sm">Actualizar</button><button id="updateLater" class="icon-btn"><span data-icon="x"></span></button></div>
+<div id="simConfirm" class="hidden fixed inset-0 z-[78] items-center justify-center p-4" style="background:rgba(0,0,0,.8)">
+  <div class="panel w-full max-w-sm p-5 text-center">
+    <div id="simConfirmTitle" class="text-sm font-bold mb-4 leading-relaxed"></div>
+    <div class="flex gap-2 justify-center"><button class="btn btn-sm" id="simYes">SÍ</button><button class="btn btn-ghost btn-sm" id="simNo">NO</button></div>
+    <button class="btn btn-ghost btn-sm w-full mt-3 hidden" id="simReview">REVISA EL EXAMEN</button>
+  </div>
+</div>
+
 <div id="studyModal" class="hidden fixed inset-0 z-[76] items-center justify-center p-3" style="background:rgba(0,0,0,.8);backdrop-filter:blur(4px)">
   <div class="panel w-full max-w-2xl p-5 flex flex-col max-h-[92vh]">
     <div class="flex items-center justify-between mb-3 shrink-0"><h3 id="studyTitle" class="text-lg font-bold"></h3><button class="icon-btn" id="studyClose"><span data-icon="x"></span></button></div>
