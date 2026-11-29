@@ -1533,7 +1533,10 @@ const WIDGETS = {
     if(sim.done){
       return `<div class="text-center py-6"><div class="text-5xl font-extrabold" style="color:var(--wc)">${score!==undefined?score+'%':'—'}</div>
         <div class="text-sm mt-2" style="color:var(--muted)">${sub} · ${sim.correct||0}/${qs.length} correctas</div>
-        <button class="btn btn-ghost btn-sm mt-5" data-act="sim-review">Revisa el examen</button>
+        <div class="flex flex-wrap justify-center gap-2 mt-5">
+          <button class="btn btn-ghost btn-sm" data-act="sim-review">Revisa el examen</button>
+          <button class="btn btn-sm" data-act="sim-retry">Repetir con nuevas preguntas</button>
+        </div>
         <button class="btn btn-sm mt-2" data-act="sim-back">Regresa al menú de cada materia</button></div>`;
     }
     const shown=qs.slice(0,Math.min(sim.current+1,qs.length));
