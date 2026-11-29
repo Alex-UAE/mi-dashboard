@@ -452,6 +452,7 @@ function loadState(){
       attendance: Array.isArray(p.attendance) ? p.attendance : [],
       examsExtra: Array.isArray(p.examsExtra) ? p.examsExtra : [],
       studyScores: { ...(p.studyScores||{}) },
+      examNotified: Array.isArray(p.examNotified) ? p.examNotified : [],
       python: { ...d.python, ...(p.python||{}) },
       spotify: { ...d.spotify, ...(p.spotify||{}) },
       lastfm: { ...d.lastfm, ...(p.lastfm||{}) },
