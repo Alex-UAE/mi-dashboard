@@ -1830,6 +1830,47 @@ function checkExamNotices(){
     }
   });
 }
+function simGet(sub){
+  state.examSim=state.examSim||{};
+  if(!state.examSim[sub]) state.examSim[sub]={answers:{},current:0,done:false};
+  return state.examSim[sub];
+}
+function openSim(subject){
+  currentSimSubject=subject; simGet(subject);
+  currentView='simulacro';
+  $$('.nav-item').forEach(n=>n.classList.remove('active'));
+  renderWidgets(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function simGrade(review){
+  const sub=currentSimSubject, qs=SIM_BANK[sub]||[], sim=simGet(sub);
+  let correct=0;
+  qs.forEach((q,i)=>{
+    if(q.type==='choice'){ if(sim.answers[i]===q.a) correct++; }
+    else if((sim.answers[i]||'').trim().length>=30) correct++;
+  });
+  sim.correct=correct; sim.score=qs.length?Math.round(correct/qs.length*100):0; sim.done=!!review?false:true;
+  save();
+  if(review) showSimReview();
+  else renderWidgets();
+}
+function showSimReview(){
+  const sub=currentSimSubject, qs=SIM_BANK[sub]||[], sim=simGet(sub);
+  $('#studyTitle').textContent='Revisa el examen · '+sub;
+  $('#studyBody').innerHTML=qs.map((q,i)=>{
+    const ok=q.type==='choice'?sim.answers[i]===q.a:(sim.answers[i]||'').trim().length>=30;
+    return `<div class="mb-3 pb-2 border-b" style="border-color:var(--border)"><div class="text-xs font-semibold">${i+1}. ${esc(q.q)}</div>
+      <div class="text-[11px] mt-1" style="color:${ok?'#22c55e':'#ef4444'}">${ok?'✓ Correcta':'✗ '+esc(q.e||'Revisa tu material')}</div></div>`;
+  }).join('')+'<button class="btn btn-sm w-full mt-3" data-act="st-close">Cerrar</button>';
+  $('#studyModal').classList.remove('hidden'); $('#studyModal').classList.add('flex');
+}
+function simAsk(title,onYes,withReview){
+  $('#simConfirmTitle').textContent=title;
+  $('#simReview').classList.toggle('hidden',!withReview);
+  $('#simConfirm').classList.remove('hidden'); $('#simConfirm').classList.add('flex');
+  $('#simYes').onclick=()=>{ $('#simConfirm').classList.add('hidden'); $('#simConfirm').classList.remove('flex'); onYes(); };
+  $('#simReview').onclick=()=>{ $('#simConfirm').classList.add('hidden'); $('#simConfirm').classList.remove('flex'); simGrade(true); };
+}
+$('#simNo').addEventListener('click',()=>{ $('#simConfirm').classList.add('hidden'); $('#simConfirm').classList.remove('flex'); });
 function updateExamCountdowns(){
   $$('[data-exam-countdown]').forEach(el=>{
     const target=new Date(el.dataset.examCountdown).getTime();
