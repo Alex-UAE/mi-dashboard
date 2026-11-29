@@ -1701,6 +1701,57 @@ function renderPlayerBar(){
   }
   updatePlayerProgress();
 }
+let studySubject=null, studyQs=[], studyAnswers={};
+const STUDY_LETTERS=['a','b','c','d','e'];
+function shuffled2(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+function startStudy(subject){
+  const bank=STUDY_BANK[subject]; if(!bank) return;
+  const qs=shuffled2(bank.q).slice(0,6).map(q=>({type:'choice',q:q[0],o:q[1],a:q[2],e:q[3]}));
+  qs.push(...shuffled2(bank.w).slice(0,2).map(w=>({type:'write',q:w})));
+  studyQs=shuffled2(qs); studyAnswers={}; studySubject=subject;
+  $('#studyTitle').textContent='Estudiar · '+subject;
+  $('#studyModal').classList.remove('hidden'); $('#studyModal').classList.add('flex');
+  renderStudy();
+}
+function renderStudy(){
+  $('#studyBody').innerHTML=studyQs.map((q,i)=>`<div class="mb-4 pb-3 border-b last:border-0" style="border-color:var(--border)">
+    <div class="text-sm font-semibold mb-2">${i+1}. ${esc(q.q)}</div>
+    ${q.type==='choice'
+      ? `<div class="space-y-1">${q.o.map((o,n)=>`<button data-act="st-ans" data-i="${i}" data-n="${n}" class="w-full text-left rounded-lg px-3 py-2 text-xs border-2" style="background:var(--panel2);border-color:var(--border)"><b>${STUDY_LETTERS[n]})</b> ${esc(o)}</button>`).join('')}</div>`
+      : `<textarea class="input mt-1" data-st-write="${i}" rows="3" placeholder="Escribe tu respuesta...">${esc(studyAnswers['w'+i]||'')}</textarea>`}
+  </div>`).join('')+'<button class="btn btn-sm w-full" data-act="st-grade">Calificar</button>';
+}
+function gradeStudy(){
+  let correct=0;
+  studyQs.forEach((q,i)=>{
+    if(q.type==='choice'){ if(studyAnswers[i]===q.a) correct++; }
+    else { const v=(studyAnswers['w'+i]||'').trim(); if(v.length>=30) correct++; }
+  });
+  const total=studyQs.length;
+  state.studyScores=state.studyScores||{};
+  const prev=state.studyScores[studySubject];
+  if(!prev||correct/total>prev.correct/Math.max(1,prev.total)) state.studyScores[studySubject]={correct,total,date:localISO(new Date())};
+  save(); if(appReady) renderWidgets();
+  $('#studyTitle').textContent='Resultado · '+studySubject;
+  $('#studyBody').innerHTML=`<div class="text-center py-3"><div class="text-5xl font-extrabold" style="color:var(--wc)">${Math.round(correct/total*100)}%</div>
+    <div class="text-xs mt-1" style="color:var(--muted)">${correct} de ${total} correctas</div></div>
+    ${studyQs.map((q,i)=>`<div class="mb-3 pb-2 border-b" style="border-color:var(--border)"><div class="text-xs font-semibold">${i+1}. ${esc(q.q)}</div>
+      <div class="text-[11px] mt-1" style="color:${(q.type==='choice'?studyAnswers[i]===q.a:(studyAnswers['w'+i]||'').trim().length>=30)?'#22c55e':'#ef4444'}">${q.e||'Respuesta desarrollada: compara con tus materiales.'}</div></div>`).join('')}
+    <button class="btn btn-sm w-full mt-3" data-act="st-close">Cerrar</button>`;
+}
+function closeStudy(){ $('#studyModal').classList.add('hidden'); $('#studyModal').classList.remove('flex'); }
+$('#studyClose').addEventListener('click', closeStudy);
+$('#studyModal').addEventListener('click', e=>{
+  if(e.target.id==='studyModal'){ closeStudy(); return; }
+  const b=e.target.closest('[data-act]');
+  if(!b) return;
+  if(b.dataset.act==='st-ans'){
+    studyAnswers[b.dataset.i]=+b.dataset.n;
+    $$('#studyBody [data-act="st-ans"][data-i="'+b.dataset.i+'"]').forEach(x=>x.style.borderColor=x===b?'var(--accent)':'var(--border)');
+  } else if(b.dataset.act==='st-grade') gradeStudy();
+  else if(b.dataset.act==='st-close') closeStudy();
+});
+$('#studyModal').addEventListener('input', e=>{ if(e.target.dataset?.stWrite!==undefined) studyAnswers['w'+e.target.dataset.stWrite]=e.target.value; });
 function updateExamCountdowns(){
   $$('[data-exam-countdown]').forEach(el=>{
     const target=new Date(el.dataset.examCountdown).getTime();
