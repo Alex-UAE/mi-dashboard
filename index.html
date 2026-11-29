@@ -2104,6 +2104,7 @@ function showSimReview(){
   $('#studyBody').innerHTML=qs.map((q,i)=>{
     const ok=q.type==='choice'?sim.answers[i]===q.a:(sim.answers[i]||'').trim().length>=30;
     return `<div class="mb-3 pb-2 border-b" style="border-color:var(--border)"><div class="text-xs font-semibold">${i+1}. ${esc(q.q)}</div>
+      ${q.code?`<pre class="mt-1 rounded p-2 text-[10px] whitespace-pre-wrap" style="background:#000;color:#a7f3d0">${esc(q.code)}</pre>`:''}
       <div class="text-[11px] mt-1" style="color:${ok?'#22c55e':'#ef4444'}">${ok?'✓ Correcta':'✗ '+esc(q.e||'Revisa tu material')}</div></div>`;
   }).join('')+'<button class="btn btn-sm w-full mt-3" data-act="st-close">Cerrar</button>';
   $('#studyModal').classList.remove('hidden'); $('#studyModal').classList.add('flex');
