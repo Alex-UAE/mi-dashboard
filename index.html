@@ -1611,9 +1611,21 @@ function updateCountdown(){
   });
 }
 function greeting(){ const h=new Date().getHours(); return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
+const NAV_GROUPS={org:['tareas','notas','horario','asistencia'],estudio:['estudiar','examenes','python'],herramientas:['atajos','ia','spotify']};
+function navGroupOpen(g,open,remember){
+  const btn=$(`.nav-group[data-group="${g}"]`), sub=$(`.nav-sub[data-sub="${g}"]`);
+  if(!btn||!sub)return;
+  btn.classList.toggle('open',open); sub.classList.toggle('open',open);
+  if(remember!==false){ try{ const o=JSON.parse(sessionStorage.getItem('navGroups')||'{}'); o[g]=open; sessionStorage.setItem('navGroups',JSON.stringify(o)); }catch(e){} }
+}
+function initNavGroups(){
+  let saved={}; try{saved=JSON.parse(sessionStorage.getItem('navGroups')||'{}')}catch(e){}
+  Object.keys(NAV_GROUPS).forEach(g=>navGroupOpen(g, saved[g]===undefined?NAV_GROUPS[g].includes(currentView):!!saved[g], false));
+}
 function setView(v){
   if(v==='ajustes'){ openSettings(); return; }
   currentView=v;
+  const g=Object.keys(NAV_GROUPS).find(k=>NAV_GROUPS[k].includes(v)); if(g) navGroupOpen(g,true);
   $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.section===v));
   renderWidgets(); closeSidebar(); window.scrollTo({top:0,behavior:'smooth'});
 }
