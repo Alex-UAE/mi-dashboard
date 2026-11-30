@@ -440,6 +440,7 @@ const ICONS = {
   linkedin:'<path fill="currentColor" stroke="none" d="M6.5 8H3v13h3.5V8ZM4.7 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM21 13.5c0-3.6-1.9-5.3-4.5-5.3a3.9 3.9 0 0 0-3.5 1.9V8H9.5v13H13v-6.8c0-1.8.9-2.8 2.3-2.8s2.2 1 2.2 2.8V21H21v-7.5Z"/>'
 };
 function icon(n, c = 'h-5 w-5'){ return `<svg xmlns="http://www.w3.org/2000/svg" class="${c}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">${ICONS[n] || ''}</svg>`; }
+function appLogo(c = 'h-6 w-6'){ return `<svg xmlns="http://www.w3.org/2000/svg" class="${c}" viewBox="0 0 24 24" fill="none"><path d="M12 2.6 14.1 9.9 21.4 12 14.1 14.1 12 21.4 9.9 14.1 2.6 12 9.9 9.9 12 2.6Z" fill="currentColor"/><circle cx="19.4" cy="4.4" r="1.5" fill="currentColor" opacity=".7"/><circle cx="4.6" cy="19.6" r="1.2" fill="currentColor" opacity=".5"/></svg>`; }
 
 /* ============ Utilidades ============ */
 const $ = (s, r = document) => r.querySelector(s);
