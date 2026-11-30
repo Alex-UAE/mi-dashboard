@@ -980,7 +980,7 @@ function buildSim(sub,variant){
   for(let i=0;i<60;i++){
     if(i%10===9 && ex.length){
       const e=ex[(Math.floor(i/10)+variant)%ex.length], o=seededShuffle(e.o,seed+i);
-      qs.push({type:'choice',code:e.code,q:e.q,o,a:o.indexOf(e.o[e.a]),e:e.e,n:i+1});
+      qs.push({type:'choice',code:e.code,graphic:e.graphic,q:e.q,o,a:o.indexOf(e.o[e.a]),e:e.e,n:i+1});
     } else {
       const f=b.q[(i+variant*3)%b.q.length], o=seededShuffle(f[1],seed+i);
       qs.push({type:'choice',q:SIM_PREFIX[i%5]+f[0],o,a:o.indexOf(f[1]),e:f[3],n:i+1});
