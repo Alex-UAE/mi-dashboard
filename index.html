@@ -224,9 +224,10 @@
         <div class="flex flex-wrap items-center gap-2 mb-5">
           <div id="avatarPreview" class="h-16 w-16 rounded-full overflow-hidden flex items-center justify-center text-xl font-bold shrink-0" style="background:var(--accent-soft);color:var(--accent)"></div>
           <label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="user"></span> Foto<input type="file" id="avatarInput" accept="image/*" class="hidden"></label>
-          <label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="chart"></span> Banner<input type="file" id="bannerInput" accept="image/*" class="hidden"></label>
+          <label class="btn btn-ghost btn-sm cursor-pointer"><span data-icon="chart"></span> Banner<input type="file" id="bannerInput" accept="image/*,video/*,.gif,.mp4,.webm" class="hidden"></label>
           <button class="btn btn-ghost btn-sm" id="removeBanner">Quitar banner</button>
           <button class="btn btn-ghost btn-sm" id="removeAvatar">Quitar foto</button>
+          <p class="w-full text-[11px] mt-1" style="color:var(--muted)">Banner: imagen, GIF animado o video (JPEG, PNG, GIF, MP4, WebM · máx. 8 MB). Se ve en tu perfil y en el menú lateral.</p>
         </div>
         <div class="grid sm:grid-cols-2 gap-4"><div><label class="label">Nombre</label><input id="profName" class="input"></div><div><label class="label">Rol / carrera</label><input id="profRole" class="input"></div><div class="sm:col-span-2"><label class="label">Biografía</label><textarea id="profBio" class="input" rows="2"></textarea></div></div>
         <div class="border-t mt-5 pt-4" style="border-color:var(--border)"><h4 class="text-sm font-bold mb-3">Mis redes sociales</h4>
@@ -2300,15 +2301,18 @@ $('#avatarInput').addEventListener('change', e=>{
 });
 $('#removeAvatar').addEventListener('click', ()=>{ state.profile.avatar=''; save(); renderAvatarPreview(); renderSideProfile(); renderWidgets(); });
 $('#bannerInput').addEventListener('change', e=>{
-  const file=e.target.files?.[0]; if(!file||!file.type.startsWith('image/')){toast('Selecciona una imagen');return;}
-  const img=new Image(), url=URL.createObjectURL(file);
-  img.onload=()=>{ URL.revokeObjectURL(url); const c=document.createElement('canvas'); c.width=900; c.height=300;
-    const x=c.getContext('2d'), scale=Math.max(900/img.width,300/img.height), w=img.width*scale, h=img.height*scale;
-    x.drawImage(img,(900-w)/2,(300-h)/2,w,h); state.profile.banner=c.toDataURL('image/jpeg',.75);
-    save(); renderWidgets(); toast('Banner actualizado'); };
-  img.src=url;
+  const file=e.target.files?.[0]; if(!file)return;
+  if(!/^(image|video)\//.test(file.type)){toast('Selecciona una imagen, GIF o video');return;}
+  if(file.size>8*1024*1024){toast('Archivo muy grande (máx. 8 MB)');return;}
+  const r=new FileReader();
+  r.onload=()=>{
+    state.profile.banner=r.result;
+    state.profile.bannerType=file.type.startsWith('video/')?'video':'image';
+    save(); renderSideProfile(); renderWidgets(); toast('Banner actualizado');
+  };
+  r.readAsDataURL(file);
 });
-$('#removeBanner').addEventListener('click', ()=>{ state.profile.banner=''; save(); renderWidgets(); });
+$('#removeBanner').addEventListener('click', ()=>{ state.profile.banner=''; state.profile.bannerType='image'; save(); renderSideProfile(); renderWidgets(); toast('Banner quitado'); });
 $('#saveProfile').addEventListener('click', ()=>{
   state.profile.name=$('#profName').value.trim()||'Admin'; state.profile.role=$('#profRole').value.trim(); state.profile.bio=$('#profBio').value.trim();
   ['facebook','instagram','tiktok','x','youtube','whatsapp','linkedin'].forEach(n=>{ const el=$('#soc-'+n); if(el) state.social[n]=el.value.trim(); });
