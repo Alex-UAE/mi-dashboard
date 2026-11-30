@@ -89,6 +89,37 @@
   .widget[data-type="spotify"] [style*="#22c55e"]{background:var(--wc)!important}
   @container (max-width:300px){ .widget [data-clock]{font-size:2.2rem} .widget .chip{font-size:9px;padding:.15rem .45rem} .widget .grid{gap:.35rem} .widget .text-xl{font-size:1.3rem} .widget .text-4xl{font-size:2.6rem} }
   @container (min-width:430px){ .widget [data-clock]{font-size:4.2rem} }
+  /* ============ Más color y animación ============ */
+  :root{--accent2:#ef8a44}
+  body{background:radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%),radial-gradient(860px 620px at 105% 105%,color-mix(in srgb,var(--accent2) 10%,transparent),transparent 62%),var(--bg);background-attachment:fixed}
+  .panel{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 5%,var(--panel)),var(--panel));box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .panel-hover{position:relative}
+  .panel-hover::before{content:"";position:absolute;left:12%;right:12%;top:0;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--wc,var(--accent)),var(--accent2),transparent);opacity:.65;transition:opacity .25s}
+  .panel-hover:hover::before{opacity:1}
+  .widget:not([data-type="reloj"]):not([data-type="racha"]):not([data-type="medios"]){background:linear-gradient(155deg,color-mix(in srgb,var(--wc) 8%,var(--wb)),var(--wb) 48%)}
+  .widget:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--wc) 32%,transparent),0 0 28px color-mix(in srgb,var(--wc) 16%,transparent)}
+  .widget.animate-in{animation:widgetIn .42s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes widgetIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  .w-icon{background:linear-gradient(135deg,var(--wc),var(--accent2));box-shadow:0 3px 10px color-mix(in srgb,var(--wc) 35%,transparent);transition:transform .25s}
+  .widget:hover .w-icon{transform:rotate(-8deg) scale(1.06)}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .18s,box-shadow .18s,filter .18s}
+  .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 42%,transparent);filter:brightness(1.08)}
+  .btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+  .btn-ghost{background:var(--panel2);box-shadow:none}
+  .btn-ghost:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+  .chip{transition:transform .18s,background .18s,border-color .18s}
+  .chip:hover{transform:translateY(-1px)}
+  .nav-item{transition:background .18s,color .18s,transform .18s}
+  .nav-item:hover{transform:translateX(3px)}
+  .nav-item.active{background:linear-gradient(90deg,var(--accent-soft),color-mix(in srgb,var(--accent) 6%,transparent));box-shadow:inset 3px 0 0 var(--accent)}
+  .nav-group{transition:background .18s,color .18s}
+  .progress-fill{background:linear-gradient(90deg,var(--wc,var(--accent)),var(--accent2));position:relative;overflow:hidden}
+  .progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff66,transparent);animation:shimmer 2.2s linear infinite}
+  @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .icon-btn{transition:background .18s,color .18s,transform .18s}
+  .icon-btn:hover{transform:scale(1.12)}
+  .input,.swatch{transition:border-color .18s,box-shadow .18s,transform .18s}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .task-done .task-title{text-decoration:line-through;color:#666}
   input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:var(--border)}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--panel)}
