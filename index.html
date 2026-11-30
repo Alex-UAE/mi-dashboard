@@ -2606,7 +2606,7 @@ $('#updateLater').addEventListener('click', ()=>{
 
 /* ============ Arranque ============ */
 function mountIcons(){
-  $('#loginLogo').innerHTML=icon('sparkles','h-7 w-7'); $('#sideLogo').innerHTML=icon('sparkles','h-5 w-5');
+  $('#loginLogo').innerHTML=appLogo('h-8 w-8'); $('#sideLogo').innerHTML=appLogo('h-6 w-6');
   $$('[data-icon]').forEach(el=>{ el.innerHTML=icon(el.dataset.icon,'h-5 w-5'); });
 }
 function enterApp(){
