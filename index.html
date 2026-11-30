@@ -1670,6 +1670,7 @@ function initNavGroups(){
 function setView(v){
   if(v==='ajustes'){ openSettings(); return; }
   currentView=v;
+  animateWidgets=true;
   const g=Object.keys(NAV_GROUPS).find(k=>NAV_GROUPS[k].includes(v)); if(g) navGroupOpen(g,true);
   $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.section===v));
   renderWidgets(); closeSidebar(); window.scrollTo({top:0,behavior:'smooth'});
@@ -2082,7 +2083,7 @@ function simGet(sub){
 }
 function openSim(subject){
   currentSimSubject=subject; simGet(subject);
-  currentView='simulacro';
+  currentView='simulacro'; animateWidgets=true;
   $$('.nav-item').forEach(n=>n.classList.remove('active'));
   renderWidgets(); window.scrollTo({top:0,behavior:'smooth'});
 }
