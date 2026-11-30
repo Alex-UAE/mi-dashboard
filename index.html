@@ -2060,6 +2060,75 @@ async function fetchLastFm(){
     renderPlayerBar();
   }catch(e){}
 }
+/* ============ Letras con detección de idioma y traducción ============ */
+let lyricsState={key:'',lines:[],lang:'',translated:[],loading:false,error:''};
+const LANG_NAMES={es:'Español',en:'Inglés',pt:'Portugués',fr:'Francés',de:'Alemán',it:'Italiano',ja:'Japonés',ko:'Coreano',zh:'Chino',ru:'Ruso',ar:'Árabe'};
+function parseLrc(src){
+  const out=[], re=/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+  src.split(/\r?\n/).forEach(line=>{
+    const tags=[...line.matchAll(re)], text=line.replace(re,'').trim();
+    if(!tags.length||!text)return;
+    const m=tags[0], frac=m[3]?Number(m[3])/(m[3].length===3?1000:100):0;
+    out.push({text,time:Number(m[1])*60+Number(m[2])+frac});
+  });
+  return out.sort((a,b)=>a.time-b.time);
+}
+function currentLyricIndex(lines){
+  const t=state.lastfm?.track; if(!t?.startedAt||!lines?.length)return -1;
+  const sec=(Date.now()-t.startedAt)/1000; let idx=-1;
+  for(let i=0;i<lines.length;i++){ if(lines[i].time!==null&&lines[i].time<=sec)idx=i; else if(lines[i].time!==null&&lines[i].time>sec)break; }
+  return idx;
+}
+function updateLyricsActive(){
+  const list=$('#lyricsList'); if(!list)return;
+  const lines=lyricsState.lines.slice(0,60), idx=currentLyricIndex(lines);
+  list.querySelectorAll('.lyric-line').forEach((el,i)=>{ const on=i===idx; el.classList.toggle('active',on); el.style.background=on?'var(--accent-soft)':'var(--panel2)'; el.style.borderColor=on?'var(--accent)':'var(--border)'; });
+}
+async function fetchLyrics(force){
+  const t=state.lastfm?.track; if(!t?.name)return;
+  const key=(t.name+'|'+(t.artist||'')).toLowerCase();
+  if(!force&&lyricsState.key===key&&lyricsState.lines.length)return;
+  lyricsState={key,lines:[],lang:'',translated:[],loading:true,error:''};
+  if(appReady)renderWidgets();
+  try{
+    const base='https://lrclib.net/api/search?track_name='+encodeURIComponent(t.name);
+    const search=async q=>{ const r=await fetch(q); return r.ok?await r.json():[]; };
+    let arr=await search(base+(t.artist?'&artist_name='+encodeURIComponent(t.artist):''));
+    let hit=(Array.isArray(arr)?arr:[]).find(x=>(x.plainLyrics||x.syncedLyrics));
+    if(!hit){ arr=await search(base); hit=(Array.isArray(arr)?arr:[]).find(x=>(x.plainLyrics||x.syncedLyrics)); }
+    if(!hit)throw new Error('sin-letra');
+    const lines=hit.syncedLyrics?parseLrc(hit.syncedLyrics):String(hit.plainLyrics||'').split(/\r?\n/).map(text=>({text:text.trim(),time:null}));
+    const clean=lines.filter(l=>l.text&&l.text.length<300).slice(0,60);
+    if(!clean.length)throw new Error('sin-letra');
+    lyricsState.lines=clean; lyricsState.loading=false;
+    if(appReady)renderWidgets();
+    translateLyrics();
+  }catch(e){
+    lyricsState.loading=false;
+    lyricsState.error=e.message==='sin-letra'?'No encontramos la letra de esta canción':'No se pudo buscar la letra';
+    if(appReady)renderWidgets();
+  }
+}
+async function translateLyrics(){
+  const lines=lyricsState.lines.slice(0,60), target=state.lyrics?.targetLang||'es';
+  if(!lines.length)return;
+  const out=new Array(lines.length).fill(''); let detected='';
+  for(let start=0;start<lines.length;start+=10){
+    const chunk=lines.slice(start,start+10);
+    const q=chunk.map(l=>l.text.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+    if(!q)continue;
+    try{
+      const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(q);
+      const r=await fetch(url); if(!r.ok)continue;
+      const d=await r.json(); if(!detected&&d[2])detected=d[2];
+      const pieces=(d[0]||[]).map(x=>x[0]||'').join('').split('\n');
+      chunk.forEach((_,j)=>{ out[start+j]=pieces[j]||''; });
+    }catch(e){}
+  }
+  if(detected)lyricsState.lang=LANG_NAMES[detected]||detected.toUpperCase();
+  lyricsState.translated=out;
+  if(appReady)renderWidgets();
+}
 function renderPlayerBar(){
   const t=state.lastfm?.track, total=$('#pbTotal');
   if(total){
