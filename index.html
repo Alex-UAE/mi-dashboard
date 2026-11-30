@@ -123,6 +123,13 @@
   .icon-btn{transition:background .18s,color .18s,transform .18s}
   .icon-btn:hover{transform:scale(1.12)}
   .input,.swatch{transition:border-color .18s,box-shadow .18s,transform .18s}
+  .side-playing{display:flex;align-items:center;gap:.55rem;margin-top:.5rem;padding:.5rem;border-radius:.75rem;background:var(--panel2);border:1px solid var(--border);cursor:pointer;transition:transform .18s,border-color .18s}
+  .side-playing:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+  .side-playing img{width:2rem;height:2rem;border-radius:.4rem;object-fit:cover}
+  .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+  .eq i{display:block;width:3px;background:var(--accent);border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+  .eq i:nth-child(1){height:6px}.eq i:nth-child(2){height:12px;animation-delay:.15s}.eq i:nth-child(3){height:8px;animation-delay:.3s}.eq i:nth-child(4){height:11px;animation-delay:.45s}
+  @keyframes eq{from{height:3px}to{height:14px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .task-done .task-title{text-decoration:line-through;color:#666}
   input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:var(--border)}
