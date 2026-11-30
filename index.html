@@ -2106,7 +2106,11 @@ function saveLastFm(){
 }
 
 /* ============ Navegación ============ */
-$('#nav').addEventListener('click', e=>{ const it=e.target.closest('.nav-item'); if(it) setView(it.dataset.section); });
+$('#nav').addEventListener('click', e=>{
+  const g=e.target.closest('.nav-group');
+  if(g){ const sub=$(`.nav-sub[data-sub="${g.dataset.group}"]`); navGroupOpen(g.dataset.group,!sub.classList.contains('open')); return; }
+  const it=e.target.closest('.nav-item'); if(it) setView(it.dataset.section);
+});
 $('#quickSettings').addEventListener('click', ()=>openSettings());
 let activePhase=null, activeQuestions=[], qIndex=0, correctCount=0, batch=0, isDaily=false, answers={};
 let aiDraft='', aiReply='';
@@ -2549,7 +2553,7 @@ function mountIcons(){
 }
 function enterApp(){
   // Mantener el login visible hasta tener los datos de Firebase: un solo repintado
-  applyTheme(); mountIcons(); updateNetChip(); checkVersion();
+  applyTheme(); mountIcons(); initNavGroups(); updateNetChip(); checkVersion();
   let lastPullAt=0;
   const tryPull=()=>{
     const s=state.sync||{}; if(!canUseNetwork()||!s.autoSync||syncing)return;
