@@ -1516,6 +1516,7 @@ const WIDGETS = {
     const sub=currentSimSubject, sim=(state.examSim||{})[sub]||{answers:{},current:0,done:false};
     const qs=SIM_BANK[sub]||[], exam=EXAMS.find(e=>e.subject===sub)||{date:'2026-12-07',time:'20:00'};
     const score=sim.score;
+    const resetBtn=`<button class="btn btn-ghost btn-sm edit-only" data-act="sim-reset" title="Reinicia este simulacro">${icon('refresh','h-4 w-4')} Resetear simulacro</button>`;
     if(sim.done){
       return `<div class="text-center py-6"><div class="text-[11px] font-bold tracking-widest" style="color:var(--muted)">NOTA FINAL</div><div class="text-6xl font-extrabold mt-1" style="color:var(--wc)">${score!==undefined?score+'%':'—'}</div>
         <div class="text-sm mt-2" style="color:var(--muted)">${sub} · ${sim.correct||0}/${qs.length} correctas</div>
@@ -1523,7 +1524,7 @@ const WIDGETS = {
           <button class="btn btn-ghost btn-sm" data-act="sim-review">Revisa el examen</button>
           <button class="btn btn-sm" data-act="sim-retry">Repetir con nuevas preguntas</button>
         </div>
-        <button class="btn btn-sm mt-2" data-act="sim-back">Regresa al menú de cada materia</button></div>`;
+        <div class="mt-2 flex flex-wrap justify-center gap-2"><button class="btn btn-sm" data-act="sim-back">Regresa al menú de cada materia</button>${resetBtn}</div></div>`;
     }
     const shown=qs.slice(0,Math.min(sim.current+1,qs.length));
     return `<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
