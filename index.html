@@ -2038,6 +2038,7 @@ async function fetchLastFm(){
       else { track.startedAt=old.startedAt||0; track.duration=old.duration||0; }
       state.lastfm.track=track; if(appReady){ renderWidgets(); renderSideProfile(); }
       if(track.playing && track.name && Notification.permission==='granted') fireNotify('Escuchando ahora', track.name+(track.artist?' · '+track.artist:''));
+      if(track.name && old.name!==track.name) fetchLyrics(true);
     }
     renderPlayerBar();
   }catch(e){}
