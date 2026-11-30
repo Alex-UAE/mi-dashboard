@@ -983,7 +983,10 @@ function buildSim(sub,variant){
       qs.push({type:'choice',code:e.code,graphic:e.graphic,q:e.q,o,a:o.indexOf(e.o[e.a]),e:e.e,n:i+1});
     } else {
       const f=b.q[(i+variant*3)%b.q.length], o=seededShuffle(f[1],seed+i);
-      qs.push({type:'choice',q:SIM_PREFIX[i%5]+f[0],o,a:o.indexOf(f[1]),e:f[3],n:i+1});
+      let text=SIM_PREFIX[(i+variant)%SIM_PREFIX.length]+f[0], k=1;
+      while(qs.some(x=>x.q===text) && k<=SIM_PREFIX.length){ text=SIM_PREFIX[(i+variant+k)%SIM_PREFIX.length]+f[0]; k++; }
+      if(qs.some(x=>x.q===text)) text=f[0]+' · caso '+(i+1);
+      qs.push({type:'choice',q:text,o,a:o.indexOf(f[1]),e:f[3],n:i+1});
     }
   }
   return qs;
