@@ -2766,6 +2766,7 @@ function enterApp(){
     if(!canUseNetwork()){ updateNetChip(); return; }
     if(state.sync.pullOnLogin!==false){ try{ await fbPull(true); }catch(e){} }
     try{ await fetchSpotifyConfig(); }catch(e){}
+    if(state.lastfm?.track?.name) fetchLyrics();
     fillSettings();
   },300);
 }
