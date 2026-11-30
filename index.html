@@ -1566,8 +1566,8 @@ function widgetCard(inst){
       <span class="w-icon">${icon(w.icon,'h-4 w-4')}</span>
       <h3 class="text-sm font-bold flex-1 truncate">${w.title}${inst.mediaId?' · '+(state.media||[]).findIndex(m=>m.id===inst.mediaId)+1:''}</h3>
       <div class="flex gap-0.5">
-        <button class="icon-btn move-btn" data-act="up" title="Subir">${icon('up','h-4 w-4')}</button>
-        <button class="icon-btn move-btn" data-act="down" title="Bajar">${icon('down','h-4 w-4')}</button>
+        <button class="icon-btn move-btn edit-only" data-act="up" title="Subir">${icon('up','h-4 w-4')}</button>
+        <button class="icon-btn move-btn edit-only" data-act="down" title="Bajar">${icon('down','h-4 w-4')}</button>
         <button class="icon-btn edit-only" data-act="size" title="Cambiar tamaño">${icon('chart','h-4 w-4')}</button>
         <button class="icon-btn edit-only" data-act="maximize" title="Maximizar">${icon('plus','h-4 w-4 rotate-45')}</button>
         <span class="icon-btn drag-handle edit-only" data-act="drag" title="Arrastrar">${icon('grip','h-4 w-4')}</span>
