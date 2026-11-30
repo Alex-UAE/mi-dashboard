@@ -943,12 +943,15 @@ const SIM_EXERCISES={
   {code:'f(x) = 2x + 3\nf(4) = ?',q:'Calcula el valor de la función',o:['11','8','7','12','10'],a:0,e:'2(4)+3 = 11'},
   {code:'f(x) = x² - 1\nf(3) = ?',q:'Calcula',o:['8','9','6','10','7'],a:0,e:'9 - 1 = 8'},
   {code:'p(x) = x³ - 2x\np(2) = ?',q:'Calcula',o:['4','8','6','2','12'],a:0,e:'8 - 4 = 4'},
-  {code:'f(x) = |x - 5|\nf(2) = ?',q:'Calcula el valor absoluto',o:['3','7','-3','5','2'],a:0,e:'|2-5| = 3'}],
+  {code:'f(x) = |x - 5|\nf(2) = ?',q:'Calcula el valor absoluto',o:['3','7','-3','5','2'],a:0,e:'|2-5| = 3'},
+   {code:'f(x) = 3x - 2\nf(5) = ?',q:'Calcula el valor de la función',o:['13','15','17','11','14'],a:0,e:'3(5) - 2 = 13'},
+   {code:'f(x) = x² + 2x\nf(3) = ?',q:'Evalúa la función',o:['15','9','11','12','14'],a:0,e:'9 + 6 = 15'}],
  'Física':[
   {code:'m = 2 kg · c = 1000 J/kg°C\nΔT = 5°C\nQ = m·c·ΔT = ?',q:'Calcula el calor',o:['10000 J','5000 J','2000 J','1000 J','500 J'],a:0,e:'2 × 1000 × 5 = 10000 J'},
   {code:'P = I²·R\nI = 2 A · R = 10 Ω\nP = ?',q:'Calcula la potencia',o:['40 W','20 W','100 W','4 W','12 W'],a:0,e:'2² × 10 = 40 W'},
   {code:'30 °C → °F\n°F = °C×9/5 + 32',q:'Convierte la temperatura',o:['86 °F','62 °F','75 °F','54 °F','100 °F'],a:0,e:'30×9/5+32 = 86 °F'},
   {code:'1 km = ? m',q:'Convierte la unidad',o:['1000 m','100 m','10 m','0.001 m','10000 m'],a:0,e:'kilo = 1000'},
+   {code:'v = 20 m/s · t = 4 s\nd = v·t = ?',q:'Calcula la distancia recorrida',o:['80 m','24 m','16 m','5 m','40 m'],a:0,e:'20 × 4 = 80 m'},
    {graphic:'<svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" style="max-width:300px"><g stroke="#333" stroke-width="1.5" fill="#fff"><path d="M20 180 L160 180 L205 150 L65 150 Z" fill="#e5e5e5"/><rect x="20" y="150" width="140" height="30"/><path d="M40 120 L140 120 L160 150 L60 150 Z" fill="#eee"/><rect x="40" y="120" width="100" height="30"/><path d="M60 90 L120 90 L140 120 L80 120 Z" fill="#f5f5f5"/><rect x="60" y="90" width="60" height="30"/><path d="M80 60 L100 60 L120 90 L100 90 Z" fill="#fafafa"/><rect x="80" y="60" width="20" height="30"/></g><g font-size="11" fill="#222" font-family="sans-serif"><text x="90" y="55">1 dm</text><text x="143" y="115">1 dm</text><text x="163" y="145">1 dm</text><text x="207" y="148">1 dm</text></g></svg>',
     q:'La figura muestra un pedestal de 4 niveles. Cada nivel mide 1 dm de alto y su lado aumenta 1 dm. ¿Cuántos dm³ de madera se necesitan?',
     o:['30 dm³','14 dm³','16 dm³','36 dm³','20 dm³'],a:0,e:'1³ + 2³ + 3³ + 4³ = 1 + 4 + 9 + 16 = 30 dm³'}],
@@ -956,22 +959,30 @@ const SIM_EXERCISES={
   {code:'Situación: pascan datos de papel a un PDF\n¿digitalización o transformación?',q:'Selecciona la respuesta',o:['Digitalización','Transformación','Ninguna','Ambas','Innovación'],a:0,e:'Cambiar el formato es digitalizar'},
   {code:'Situación: el equipo trabaja desde casa\ncon documentos compartidos en la nube',q:'¿Qué modalidad es?',o:['Teletrabajo','Trabajo presencial','Digitalización','M2M','Impresión'],a:0,e:'Trabajo remoto con TIC'},
   {code:'Situación: sensores de temperatura\nenvían datos por internet',q:'¿Qué concepto describes?',o:['IoT','Word','PDF','Red social','Hoja de cálculo'],a:0,e:'Internet de las Cosas'},
-  {code:'Situación: dos máquinas intercambian\ndatos sin intervención humana',q:'¿Cómo se llama?',o:['M2M','TIC','SaaS','BIM','HTML'],a:0,e:'Machine to machine'}],
+  {code:'Situación: dos máquinas intercambian\ndatos sin intervención humana',q:'¿Cómo se llama?',o:['M2M','TIC','SaaS','BIM','HTML'],a:0,e:'Machine to machine'},
+   {code:'Situación: un sistema predice fallas\nanalyzando los datos de la empresa',q:'¿Qué tecnología se aplica?',o:['Inteligencia artificial','Impresión','Fax','M2M','Word'],a:0,e:'La IA analiza datos para predecir'},
+   {code:'Situación: archivos y programas\nse ejecutan en internet',q:'¿Cómo se llama este modelo?',o:['Cloud computing','Ofimática','Local','M2M','HTML'],a:0,e:'Cloud = recursos en la nube'}],
  'Introducción al pensamiento crítico':[
   {code:'Afirmación: "Todos los estudiantes son malos"\nsin evidencia',q:'¿Qué error de razonamiento hay?',o:['Generalización apresurada','Tesis válida','Evidencia suficiente','Buena inferencia','Contraargumento'],a:0,e:'Se generaliza sin datos suficientes'},
   {code:'Texto: tesis + razones + evidencia',q:'¿Cómo se llama ese conjunto?',o:['Argumento','Falacia','Opinión','Resumen','Pregunta'],a:0,e:'Argumento = tesis y razones que la sostienen'},
   {code:'Alguien dice: "Mi profesor lo dijo, es cierto"',q:'¿Qué se debería pedir?',o:['Evidencia verificable','Más opiniones','Silencio','Un rumor','Otra falacia'],a:0,e:'La autoridad no reemplaza la evidencia'},
-  {code:'Al evaluar una noticia, reconozco\nmi propio sesgo',q:'¿Qué actitud es?',o:['Objetividad crítica','Parcialidad','Negación','Rumor','Memorización'],a:0,e:'Reconocer sesgos es parte del pensamiento crítico'}],
+  {code:'Al evaluar una noticia, reconozco\nmi propio sesgo',q:'¿Qué actitud es?',o:['Objetividad crítica','Parcialidad','Negación','Rumor','Memorización'],a:0,e:'Reconocer sesgos es parte del pensamiento crítico'},
+   {code:'Alguien afirma: "Es verdad porque\ntodos lo comparten"',q:'¿Qué falacia es?',o:['Llamada a la popularidad','Tesis fuerte','Evidencia válida','Buena inferencia','Contraejemplo'],a:0,e:'La popularidad no prueba la verdad'},
+   {code:'Texto: "Si llueve, el suelo se moja"\n"El suelo está mojado" → "Llovió"',q:'¿Qué error de razonamiento hay?',o:['Afirmar el consecuente','Buena deducción','Evidencia suficiente','Analogía válida','Ninguno'],a:0,e:'El suelo puede mojarse por otra causa'}],
  'Ofimática 1':[
   {code:'Documento con títulos aplicados\ncon estilos de Word',q:'¿Qué permite generar?',o:['Índice automático','Solo negrita','Borrar texto','Cambiar idioma','Imprimir'],a:0,e:'Los estilos permiten índices automáticos'},
   {code:'Archivo guardado como informe.docx',q:'¿Qué programa lo abre?',o:['Word','Excel','PowerPoint','Paint','Chrome'],a:0,e:'docx es formato de Word'},
   {code:'Se quiere organizar datos en\nfilas y columnas en Word',q:'¿Qué se usa?',o:['Una tabla','Una imagen','Un estilo','Una hipervínculo','Una nota'],a:0,e:'Las tablas organizan datos'},
-  {code:'Navegador web para acceder a la web',q:'¿Cuál de estos es navegador?',o:['Brave','Word','Excel','Paint','Bloc de notas'],a:0,e:'Brave es un navegador'}],
+  {code:'Navegador web para acceder a la web',q:'¿Cuál de estos es navegador?',o:['Brave','Word','Excel','Paint','Bloc de notas'],a:0,e:'Brave es un navegador'},
+   {code:'En Excel: A1 = 5, B1 = 3\n=SUMA(A1:B1)',q:'¿Qué resultado se obtiene?',o:['8','5','3','15','#ERROR'],a:0,e:'5 + 3 = 8'},
+   {code:'Se quiere resaltar celdas\ncon valores mayores a 10',q:'¿Qué herramienta se usa?',o:['Formato condicional','Filtro','Ordenar','Congelar','Imprimir'],a:0,e:'El formato condicional aplica reglas'}],
  'Lenguaje y comunicación':[
   {code:'Párrafo: idea central + oraciones\nque la explican',q:'¿Qué debe tener la idea central?',o:['Claridad y unidad','Muchas palabras','Palabras raras','Sin puntuación','Ambigüedad'],a:0,e:'Unidad y claridad'},
   {code:'Texto: "El estudiante estudia,\npor lo tanto aprueba"',q:'¿Qué relación hay?',o:['Causalidad','Oposición','Tiempo','Lugar','Descripción'],a:0,e:'"Por lo tanto" indica causa-efecto'},
   {code:'Mensaje enviado por el emisor\nllegando al receptor',q:'¿Qué es el canal?',o:['El medio que transporta','El mensaje','El emisor','El receptor','El contexto'],a:0,e:'Canal = medio de transmisión'},
-  {code:'Escritura con registro formal\npara un informe',q:'¿Qué se evita?',o:['Coloquialismos','La puntuación','Los párrafos','La coherencia','El título'],a:0,e:'En registro formal se evita lo coloquial'}]
+  {code:'Escritura con registro formal\npara un informe',q:'¿Qué se evita?',o:['Coloquialismos','La puntuación','Los párrafos','La coherencia','El título'],a:0,e:'En registro formal se evita lo coloquial'},
+   {code:'Texto: "Aunque llovía, salimos"',q:'¿Qué relación se establece?',o:['Concesiva','Causal','Temporal','Adición','Oposición'],a:0,e:'"Aunque" introduce una concesión'},
+   {code:'Oración: "El perro ladró y el gato maulló"',q:'¿Qué relación hay?',o:['Adición','Causa','Oposición','Tiempo','Lugar'],a:0,e:'"Y" une ideas semejantes'}]
 };
 function buildSim(sub,variant){
   const b=STUDY_BANK[sub], ex=SIM_EXERCISES[sub]||[], qs=[];
