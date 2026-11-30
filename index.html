@@ -1859,6 +1859,7 @@ $('#widgets').addEventListener('input', e=>{
   }
 });
 $('#widgets').addEventListener('change', async e=>{
+  if(e.target.id==='lyricsLang'){ state.lyrics.targetLang=e.target.value; save(); translateLyrics(); return; }
   if(e.target.dataset?.act==='media-pick'){
     const w=(state.extraWidgets||[]).find(x=>x.id===e.target.dataset.id);
     if(w){ w.mediaId=e.target.value||null; save(); renderWidgets(); }
