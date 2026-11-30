@@ -151,17 +151,30 @@
     </div>
     <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="nav">
       <button class="nav-item active" data-section="inicio"><span data-icon="home"></span>Inicio</button>
-      <button class="nav-item" data-section="tareas"><span data-icon="check"></span>Tareas</button>
-      <button class="nav-item" data-section="notas"><span data-icon="note"></span>Notas</button>
-      <button class="nav-item" data-section="horario"><span data-icon="calendar"></span>Horario</button>
-      <button class="nav-item" data-section="atajos"><span data-icon="link"></span>Atajos</button>
+
+      <button class="nav-group" type="button" data-group="org"><span data-icon="check"></span>Organización<span class="nav-chev" data-icon="down"></span></button>
+      <div class="nav-sub" data-sub="org">
+        <button class="nav-item" data-section="tareas"><span data-icon="check"></span>Tareas</button>
+        <button class="nav-item" data-section="notas"><span data-icon="note"></span>Notas</button>
+        <button class="nav-item" data-section="horario"><span data-icon="calendar"></span>Horario</button>
+        <button class="nav-item" data-section="asistencia"><span data-icon="calendar"></span>Asistencia</button>
+      </div>
+
+      <button class="nav-group" type="button" data-group="estudio"><span data-icon="chart"></span>Estudio<span class="nav-chev" data-icon="down"></span></button>
+      <div class="nav-sub" data-sub="estudio">
+        <button class="nav-item" data-section="estudiar"><span data-icon="code"></span>Estudiar</button>
+        <button class="nav-item" data-section="examenes"><span data-icon="clock"></span>Exámenes</button>
+        <button class="nav-item" data-section="python"><span data-icon="code"></span>Aprender Python</button>
+      </div>
+
+      <button class="nav-group" type="button" data-group="herramientas"><span data-icon="sparkles"></span>Herramientas<span class="nav-chev" data-icon="down"></span></button>
+      <div class="nav-sub" data-sub="herramientas">
+        <button class="nav-item" data-section="atajos"><span data-icon="link"></span>Atajos</button>
+        <button class="nav-item" data-section="ia"><span data-icon="sparkles"></span>Asistente IA</button>
+        <button class="nav-item" data-section="spotify"><span data-icon="sparkles"></span>Escuchando ahora</button>
+      </div>
+
       <button class="nav-item" data-section="perfil"><span data-icon="user"></span>Mi perfil</button>
-      <button class="nav-item" data-section="ia"><span data-icon="sparkles"></span>Asistente IA</button>
-      <button class="nav-item" data-section="python"><span data-icon="code"></span>Aprender Python</button>
-      <button class="nav-item" data-section="spotify"><span data-icon="sparkles"></span>Escuchando ahora</button>
-      <button class="nav-item" data-section="asistencia"><span data-icon="calendar"></span>Asistencia</button>
-      <button class="nav-item" data-section="examenes"><span data-icon="clock"></span>Exámenes</button>
-      <button class="nav-item" data-section="estudiar"><span data-icon="code"></span>Estudiar</button>
       <div class="pt-3 mt-3 border-t" style="border-color:var(--border)"><button class="nav-item" data-section="ajustes"><span data-icon="settings"></span>Ajustes</button></div>
     </nav>
     <div class="p-3 border-t" style="border-color:var(--border)"><div id="sideProfile"></div></div>
