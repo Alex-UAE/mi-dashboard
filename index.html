@@ -1731,6 +1731,12 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='sim-ask-finish') simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
   else if(act==='sim-review') showSimReview();
   else if(act==='sim-retry') simRetry();
+  else if(act==='sim-reset') simAsk('¿RESETEAR EL SIMULACRO DE '+currentSimSubject+'? Se borrarán las respuestas y volverá a empezar.',()=>{
+    const sub=currentSimSubject, sim=simGet(sub);
+    SIM_BANK[sub]=buildSim(sub,0);
+    Object.assign(sim,{answers:{},current:0,done:false,correct:0,score:undefined,variant:0});
+    save(); renderWidgets(); toast('Simulacro reiniciado');
+  },false);
   else if(act==='study-start'){ startStudy(btn.dataset.subject); }
   else if(act==='py-phase'){ startLesson(btn.dataset.id,false); }
   else if(act==='py-daily'){ startLesson(null,true); }
