@@ -989,6 +989,7 @@ function buildSim(sub,variant){
       qs.push({type:'choice',q:text,o,a:o.indexOf(f[1]),e:f[3],n:i+1});
     }
   }
+  qs.forEach((q,i)=>{ if(qs.findIndex(x=>x.q===q.q)!==i) q.q=q.q+' · '+(i+1); });
   return qs;
 }
 const SIM_BANK={};
