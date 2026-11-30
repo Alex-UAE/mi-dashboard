@@ -335,7 +335,7 @@
 
 <script>
 /* ============ Constantes ============ */
-const APP_VERSION = '2026-11-31.3';
+const APP_VERSION = '2026-11-31.4';
 const FIREBASE_URL = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.app';
 const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
@@ -2306,7 +2306,7 @@ $('#removeAvatar').addEventListener('click', ()=>{ state.profile.avatar=''; save
 $('#bannerInput').addEventListener('change', e=>{
   const file=e.target.files?.[0]; if(!file)return;
   if(!/^(image|video)\//.test(file.type)){toast('Selecciona una imagen, GIF o video');return;}
-  if(file.size>8*1024*1024){toast('Archivo muy grande (máx. 8 MB)');return;}
+  if(file.size>3*1024*1024){toast('Archivo muy grande (máx. 3 MB)');return;}
   const r=new FileReader();
   r.onload=()=>{
     state.profile.banner=r.result;
