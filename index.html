@@ -109,6 +109,9 @@
   .btn-ghost:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
   .chip{transition:transform .18s,background .18s,border-color .18s}
   .chip:hover{transform:translateY(-1px)}
+  .stat-card{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+  .stat-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  .stat-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
   .nav-item{transition:background .18s,color .18s,transform .18s}
   .nav-item:hover{transform:translateX(3px)}
   .nav-item.active{background:linear-gradient(90deg,var(--accent-soft),color-mix(in srgb,var(--accent) 6%,transparent));box-shadow:inset 3px 0 0 var(--accent)}
@@ -1091,7 +1094,7 @@ const WIDGETS = {
       {l:'Próxima tarea',v:pending.length?'1':'0',s:pending.length?pending[0].title.slice(0,26):'Sin pendientes',i:'calendar',c:'var(--muted)'}
     ];
     return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${cards.map(c=>`
-      <div class="rounded-xl p-4 flex items-start gap-3" style="background:var(--panel2);border:1px solid var(--border)">
+      <div class="stat-card rounded-xl p-4 flex items-start gap-3" style="background:var(--panel2);border:1px solid var(--border)">
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style="background:var(--accent-soft);color:${c.c}">${icon(c.i,'h-4 w-4')}</div>
         <div class="min-w-0"><div class="text-[11px]" style="color:var(--muted)">${c.l}</div><div class="text-xl font-extrabold">${c.v}</div><div class="text-[11px] truncate" style="color:var(--muted)">${esc(c.s)}</div></div>
       </div>`).join('')}</div>`;
