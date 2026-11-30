@@ -562,6 +562,7 @@ function loadState(){
       python: { ...d.python, ...(p.python||{}) },
       spotify: { ...d.spotify, ...(p.spotify||{}) },
       lastfm: { ...d.lastfm, ...(p.lastfm||{}) },
+      lyrics: { ...d.lyrics, ...(p.lyrics||{}) },
       theme:{...d.theme,...(p.theme||{})},
       ai:{...d.ai,...(p.ai||{})}, sync:{...d.sync,...(p.sync||{})},
       shortcuts: Array.isArray(p.shortcuts) ? p.shortcuts : d.shortcuts };
