@@ -930,7 +930,7 @@ function seededShuffle(a,seed){
   for(let i=b.length-1;i>0;i--){ x=(x*1664525+1013904223)>>>0; const j=x%(i+1); [b[i],b[j]]=[b[j],b[i]]; }
   return b;
 }
-const SIM_PREFIX=['','Selecciona: ','Marca la opción correcta: ','En tu examen: ','¿Cuál es la respuesta correcta? '];
+const SIM_PREFIX=['','Selecciona: ','Marca la opción correcta: ','En tu examen: ','¿Cuál es la respuesta correcta? ','Del tema estudiado: ','Analiza y responde: ','Según tus materiales: ','En el simulacro: ','Responde correctamente: ','Caso práctico: ','Revisa el concepto: '];
 const SIM_EXERCISES={
  'Fundamentos de programación':[
   {code:'x = 5\ny = x + 3\nprint(y)',q:'¿Qué imprime el programa?',o:['8','5','3','53','Error'],a:0,e:'5 + 3 = 8'},
