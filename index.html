@@ -1423,7 +1423,7 @@ const WIDGETS = {
     const qs=SIM_BANK[sub]||[], exam=EXAMS.find(e=>e.subject===sub)||{date:'2026-12-07',time:'20:00'};
     const score=sim.score;
     if(sim.done){
-      return `<div class="text-center py-6"><div class="text-5xl font-extrabold" style="color:var(--wc)">${score!==undefined?score+'%':'—'}</div>
+      return `<div class="text-center py-6"><div class="text-[11px] font-bold tracking-widest" style="color:var(--muted)">NOTA FINAL</div><div class="text-6xl font-extrabold mt-1" style="color:var(--wc)">${score!==undefined?score+'%':'—'}</div>
         <div class="text-sm mt-2" style="color:var(--muted)">${sub} · ${sim.correct||0}/${qs.length} correctas</div>
         <div class="flex flex-wrap justify-center gap-2 mt-5">
           <button class="btn btn-ghost btn-sm" data-act="sim-review">Revisa el examen</button>
