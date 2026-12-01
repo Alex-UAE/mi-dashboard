@@ -251,6 +251,7 @@
         <button class="nav-item" data-section="estudiar"><span data-icon="code"></span>Estudiar</button>
         <button class="nav-item" data-section="examenes"><span data-icon="clock"></span>Exámenes</button>
         <button class="nav-item" data-section="python"><span data-icon="code"></span>Aprender Python</button>
+        <button class="nav-item" data-section="teoria"><span data-icon="note"></span>Teoría</button>
       </div>
 
       <button class="nav-group" type="button" data-group="herramientas"><span data-icon="sparkles"></span>Herramientas<span class="nav-chev" data-icon="down"></span></button>
@@ -1886,7 +1887,7 @@ function updateCountdown(){
   });
 }
 function greeting(){ const h=new Date().getHours(); return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
-const NAV_GROUPS={org:['tareas','notas','horario','asistencia'],estudio:['estudiar','examenes','python'],herramientas:['atajos','ia','spotify','lyrics']};
+const NAV_GROUPS={org:['tareas','notas','horario','asistencia'],estudio:['estudiar','examenes','python','teoria'],herramientas:['atajos','ia','spotify','lyrics']};
 function navGroupOpen(g,open,remember){
   const btn=$(`.nav-group[data-group="${g}"]`), sub=$(`.nav-sub[data-sub="${g}"]`);
   if(!btn||!sub)return;
