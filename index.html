@@ -451,7 +451,7 @@
 
 <script>
 /* ============ Constantes ============ */
-const APP_VERSION = '2026-11-31.10';
+const APP_VERSION = '2026-11-31.11';
 const FIREBASE_URL = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.app';
 const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
@@ -1194,7 +1194,7 @@ function buildSim(sub,variant){
       if(qs.some(x=>x.q===text)) text=f[0]+' · caso '+(i+1);
       const correct=f[1][f[2]];
       const ai=o.indexOf(correct);
-      qs.push({type:'choice',q:text,o,a:ai<0?f[2]:ai,e:f[3],n:i+1});
+      qs.push({type:'choice',q:text,o,a:Math.max(0,ai),e:f[3],n:i+1});
     }
   }
   qs.forEach((q,i)=>{ if(qs.findIndex(x=>x.q===q.q)!==i) q.q=q.q+' · '+(i+1); });
