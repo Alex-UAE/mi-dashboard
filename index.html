@@ -762,8 +762,10 @@ const XMAS_TREE_SVG='<svg viewBox="0 0 16 20" width="100%" height="100%" shape-r
 function applyXmas(withSound){
   const c=state.christmas||{}, b=document.body;
   b.classList.toggle('xmas',!!c.enabled);
+  b.classList.toggle('mc-on',!!c.enabled && c.blocks!==false);
   b.classList.toggle('christmas-gold',c.palette==='gold');
   b.classList.toggle('christmas-snow',c.palette==='snow');
+  const tree=$('#xmasTree'); if(tree) tree.innerHTML=c.tree===false?'':XMAS_TREE_SVG;
   const lights=$('#xmasLights'), snow=$('#xmasSnow');
   if(!lights||!snow)return;
   const palettes={
