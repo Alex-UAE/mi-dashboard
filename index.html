@@ -703,6 +703,39 @@ function applyTheme(){
   root.setProperty('--accent-soft', `rgba(${r},${g},${b},.16)`);
   root.setProperty('--on-accent', (0.299*r + 0.587*g + 0.114*b)/255 > 0.62 ? '#0a0a0a' : '#fff');
 }
+function playXmasJingle(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    const ctx=new AC(), now=ctx.currentTime;
+    [[659,0],[659,.18],[659,.4],[523,.62],[659,.8],[784,1.05],[392,1.35],[523,1.6]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,now+t); g.gain.linearRampToValueAtTime(.14,now+t+.02); g.gain.exponentialRampToValueAtTime(.001,now+t+.3);
+      o.connect(g); g.connect(ctx.destination); o.start(now+t); o.stop(now+t+.32);
+    });
+    setTimeout(()=>ctx.close(),2400);
+  }catch(e){}
+}
+function applyXmas(withSound){
+  const c=state.christmas||{}, b=document.body;
+  b.classList.toggle('xmas',!!c.enabled);
+  b.classList.toggle('christmas-gold',c.palette==='gold');
+  b.classList.toggle('christmas-snow',c.palette==='snow');
+  const lights=$('#xmasLights'), snow=$('#xmasSnow');
+  if(!lights||!snow)return;
+  const palettes={
+    classic:['#22c55e','#ef4444','#fbbf24','#60a5fa'],
+    gold:['#fbbf24','#f59e0b','#fff7cd','#fde68a'],
+    snow:['#e0f2fe','#7dd3fc','#ffffff','#bae6fd']
+  };
+  const colors=palettes[c.palette]||palettes.classic;
+  lights.innerHTML=Array.from({length:30},(_,i)=>`<i style="--c:${colors[i%colors.length]};--d:${(i%7)*.14}s"></i>`).join('');
+  snow.innerHTML=c.snow?Array.from({length:38},(_,i)=>{
+    const size=8+(i%5)*3, drift=(i%2?1:-1)*(20+(i%4)*15);
+    return `<i style="--l:${(i*37)%100}%;--s:${size}px;--t:${7+(i%6)*2}s;--d:${(i%9)*-1.3}s;--drift:${drift}px">${i%3?'❄':'•'}</i>`;
+  }).join(''):'';
+  if(withSound && c.enabled && c.sounds) playXmasJingle();
+}
 function toast(msg){
   const el = document.createElement('div'); el.className = 'toast fade-in'; el.textContent = msg;
   $('#toastHost').appendChild(el);
