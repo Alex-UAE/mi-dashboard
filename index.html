@@ -1724,7 +1724,7 @@ function renderWidgets(){
       <button data-act="open-add-widget" class="flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition" style="border:2px solid var(--accent);color:var(--accent)">${icon('plus','h-4 w-4')} Añadir un bloque</button>
       <button data-act="auto-order" class="btn btn-ghost btn-sm">${icon('refresh','h-4 w-4')} Ordenar widgets</button>
       ${(()=>{ const c=state.christmas||{};
-        if(!c.enabled) return `<button data-act="xmas-toggle" class="btn btn-ghost btn-sm">🎄 Modo navideño</button>`;
+        if(!c.enabled) return `<button data-act="xmas-toggle" class="btn btn-ghost btn-sm">⛏ Modo Minecraft navideño</button>`;
         return `<div class="w-full flex flex-wrap items-center gap-2 mt-1 pt-2" style="border-top:1px solid rgba(34,197,94,.3)">
           <button data-act="xmas-toggle" class="btn btn-sm">🎄 Desactivar</button>
           <label class="flex items-center gap-1 text-[11px]" style="color:var(--muted)"><input type="checkbox" id="xmasSnowOn" ${c.snow?'checked':''}> Nieve</label>
