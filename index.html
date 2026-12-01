@@ -1928,6 +1928,13 @@ $('#widgets').addEventListener('input', e=>{
 });
 $('#widgets').addEventListener('change', async e=>{
   if(e.target.id==='lyricsLang'){ state.lyrics.targetLang=e.target.value; save(); translateLyrics(); return; }
+  if(e.target.id==='xmasSnow'||e.target.id==='xmasSounds'||e.target.id==='xmasPalette'){
+    const c=state.christmas;
+    if(e.target.id==='xmasSnow') c.snow=e.target.checked;
+    if(e.target.id==='xmasSounds') c.sounds=e.target.checked;
+    if(e.target.id==='xmasPalette') c.palette=e.target.value;
+    save(); applyXmas(); return;
+  }
   if(e.target.dataset?.act==='media-pick'){
     const w=(state.extraWidgets||[]).find(x=>x.id===e.target.dataset.id);
     if(w){ w.mediaId=e.target.value||null; save(); renderWidgets(); }
