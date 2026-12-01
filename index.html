@@ -1192,7 +1192,9 @@ function buildSim(sub,variant){
       let text=SIM_PREFIX[(i+variant)%SIM_PREFIX.length]+f[0], k=1;
       while(qs.some(x=>x.q===text) && k<=SIM_PREFIX.length){ text=SIM_PREFIX[(i+variant+k)%SIM_PREFIX.length]+f[0]; k++; }
       if(qs.some(x=>x.q===text)) text=f[0]+' · caso '+(i+1);
-      qs.push({type:'choice',q:text,o,a:o.indexOf(f[1]),e:f[3],n:i+1});
+      const correct=f[1][f[2]];
+      const ai=o.indexOf(correct);
+      qs.push({type:'choice',q:text,o,a:ai<0?f[2]:ai,e:f[3],n:i+1});
     }
   }
   qs.forEach((q,i)=>{ if(qs.findIndex(x=>x.q===q.q)!==i) q.q=q.q+' · '+(i+1); });
