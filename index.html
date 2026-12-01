@@ -1202,6 +1202,75 @@ function buildSim(sub,variant){
 }
 const SIM_BANK={};
 Object.keys(STUDY_BANK).forEach(sub=>SIM_BANK[sub]=buildSim(sub,0));
+/* ============ Teoría por materia ============ */
+const THEORY={
+ 'Física':[
+  ['Sistema Internacional de unidades','Las unidades base del SI son kilogramo (kg) para masa, metro (m) para longitud, segundo (s) para tiempo, kelvin (K) para temperatura y amperio (A) para corriente. Los prefijos modifican la magnitud: kilo significa 1000, así que 1 km = 1000 m.'],
+  ['Magnitudes escalares y vectores','Un escalar tiene solo magnitud (masa, tiempo, temperatura). Un vector tiene magnitud y dirección (velocidad, fuerza, desplazamiento). En problemas de Física conviene indicar siempre la dirección cuando se trabaja con vectores.'],
+  ['Transferencia de calor','El calor se transmite de un cuerpo más caliente a uno más frío por conducción (contacto directo), convección (movimiento de gases o líquidos) y radiación (ondos electromagnéticas, sin necesidad de medio).'],
+  ['Cálculo de calor','La cantidad de calor se calcula con Q = m·c·ΔT, donde m es la masa, c el calor específico del material y ΔT el cambio de temperatura. Ejemplo: m = 2 kg, c = 1000 J/kg°C y ΔT = 5°C dan Q = 10000 J.'],
+  ['Escalas de temperatura','Celsius (°C), Fahrenheit (°F) y Kelvin (K) son las escalas más usadas. El cero absoluto es 0 K. Para convertir de Celsius a Fahrenheit: °F = °C × 9/5 + 32. Así, 30 °C equivalen a 86 °F.'],
+  ['Electricidad y Ley de Joule','La potencia disipada por un resistor se calcula con P = I²·R, donde I es la corriente en amperios y R la resistencia en ohmios. Si I = 2 A y R = 10 Ω, entonces P = 40 W.'],
+  ['Precisión y exactitud','La precisión es la cercanía entre mediciones repetidas (repetibilidad); la exactitud es la cercanía al valor verdadero. Un instrumento puede ser preciso sin ser exacto, y viceversa.'],
+  ['Movimiento rectilíneo','La distancia recorrida a velocidad constante es d = v·t. Si v = 20 m/s durante t = 4 s, la distancia es 80 m. La velocidad es vectorial; la rapidez es su magnitud escalar.']
+ ],
+ 'Cálculo diferencial':[
+  ['Función, dominio y rango','Una función asocia a cada elemento del dominio un único valor de salida f(x). El rango es el conjunto de todas las imágenes f(x). En f(x)=2x+3, el dominio suelen ser los reales y la salida crece linealmente.'],
+  ['Clasificación de funciones','Una función es lineal si su grado es 1 (f(x)=ax+b), cuadrática si es grado 2, cúbica si es grado 3. La pendiente de una recta entre dos puntos es (y₂−y₁)/(x₂−x₁).'],
+  ['Funciones pares e impares','f es par cuando f(−x)=f(x) y su gráfica es simétrica respecto al eje Y. Es impar cuando f(−x)=−f(x) y su gráfica es simétrica respecto al origen.'],
+  ['Valor absoluto','|x| representa la distancia de x al cero, siempre positiva. Por ejemplo |−5| = 5. Se usa para medir magnitudes sin importar el signo.'],
+  ['Raíces de polinomios','Una raíz o cero de un polinomio P(x) es un valor que hace P(x)=0. Encontrar raíces equivale a encontrar dónde la gráfica corta el eje X.'],
+  ['Regla de Ruffini','Es un método de división sintética para dividir un polinomio entre (x−a). Permite factorizar y encontrar raíces de forma más rápida que la división larga.'],
+  ['Monotonía','Una función es creciente si al aumentar x no disminuye (x₁<x₂ implica f(x₁)≤f(x₂)). Es decreciente si al aumentar x la salida baja.'],
+  ['Idea de derivada','La derivada mide la tasa de cambio instantánea de una función, es decir, la pendiente de la recta tangente. Regla básica: si f(x)=xⁿ, entonces f’(x)=n·xⁿ⁻¹.']
+ ],
+ 'Computación y sociedad':[
+  ['Digitalización','Digitalizar es convertir información analógica (papel, voz, imagen física) a formato digital, por ejemplo pasar un documento a PDF. Es un cambio de formato, no necesariamente de procesos.'],
+  ['Transformación digital','Transformar es cambiar los procesos, la cultura y la forma de trabajar usando tecnología. Escanear papeles es digitalizar; reorganizar el trabajo en la nube es transformar.'],
+  ['Teletrabajo y TIC','El teletrabajo es trabajar a distancia apoyándose en tecnologías de la información y comunicación. Requiere conexión, coordinación, herramientas compartidas y disciplina.'],
+  ['Coedición en la nube','Permite que varias personas editen el mismo documento al mismo tiempo con permisos y control de versiones. Evita enviar archivos por correo y conserva el historial de cambios.'],
+  ['Internet de las Cosas (IoT)','IoT son objetos físicos con sensores y conexión a internet que envían y reciben datos, como sensores de temperatura o dispositivos inteligentes.'],
+  ['M2M y plataformas','M2M (machine to machine) es la comunicación directa entre dispositivos sin intervención humana. Una plataforma digital intermedia interacciones entre usuarios y servicios.'],
+  ['Comunicación digital','La comunicación digital es multimodal: combina texto, imagen, audio y video. También es más rápida, pero exige revisar la fuente y cuidar la privacidad.']
+ ],
+ 'Fundamentos de programación':[
+  ['Variables y tipos','Una variable guarda un valor con un nombre. En Python los tipos principales son int (enteros), float (decimales), str (texto) y bool (True/False). No hace falta declarar el tipo: x = 5 crea un entero.'],
+  ['Operadores y expresiones','Los operadores aritméticos son +, −, *, / y // (división entera). Las expresiones combinan valores y operadores; por ejemplo y = x + 3 convierte x=5 en y=8.'],
+  ['Entrada y salida','print() muestra datos en pantalla e input() lee datos del teclado como texto. Si necesitas un número, convierte con int(input()) o float(input()).'],
+  ['Condicionales','if evalúa una condición y ejecuta un bloque si es verdadera. else ejecuta la alternativa. Ejemplo: si 3 > 2 imprime "si", si no imprime "no".'],
+  ['Bucles','for recorre una secuencia: for i in range(3) imprime 0, 1, 2. while repite mientras una condición sea verdadera. range(n) genera valores desde 0 hasta n−1.'],
+  ['Listas e índices','Una lista se crea con corchetes: [1, 2, 3]. Los índices empiezan en 0, así que lista[1] es el segundo elemento (2). Las listas pueden cambiar de tamaño.'],
+  ['Funciones','Una función agrupa código reutilizable con def nombre(parámetros): y devuelve un valor con return. Por ejemplo def f(a): return a*2; f(4) devuelve 8.'],
+  ['Conversiones de tipo','int("5") convierte texto a entero, float("3.14") a decimal y str(5) a texto. int("5") + 1 da 6; sin convertir, "5" + 1 daría error.']
+ ],
+ 'Introducción al pensamiento crítico':[
+  ['¿Qué es el pensamiento crítico?','Es analizar ideas con evidencia, reconociendo supuestos, sesgos y emociones antes de aceptar una afirmación. No es criticar por criticar, sino evaluar con razones.'],
+  ['Tesis, argumento y evidencia','Una tesis es la idea principal que se defiende. Un argumento reúne la tesis, las razones que la sostienen y la evidencia que las respalda.'],
+  ['Falacias comunes','Una falacia es un error de razonamiento. Ejemplos: generalización apresurada (concluir de un caso), apelación a la popularidad (es verdad porque todos lo dicen) y apelación a la autoridad sin evidencia.'],
+  ['Afirmar el consecuente','De "si llueve, el suelo se moja" y "el suelo está mojado" no se puede concluir que llovió: puede haberse mojado por otra causa. Es un error lógico frecuente.'],
+  ['Inferencias y contraargumentos','Una inferencia es una conclusión que se saca de premises. Un buen contraargumento presenta una razón en contra o un contraejemplo, sin atacar a la persona.'],
+  ['Objetividad y sesgos','La objetividad busca revisar la evidencia sin dejarse llevar por preferencias. Reconocer tus propios sesgos es el primer paso para evaluar mejor una información.'],
+  ['Evaluar fuentes','Antes de creer una noticia, pregunta quién la publica, qué evidencia da, si hay otras fuentes y si el titular exagera. La autoridad no reemplaza la evidencia verificable.']
+ ],
+ 'Ofimática 1':[
+  ['Procesador de texto','Word es un procesador de texto y guarda documentos en formato .docx. Sirve para crear, editar y dar formato a documentos escritos.'],
+  ['Estilos e índice automático','Aplicar estilos de título (Título 1, Título 2) permite generar un índice automático y mantener uniforme el documento. Cambiar el estilo actualiza todo el texto asociado.'],
+  ['Formato de párrafo y tablas','El formato controla alineación, espaciado, fuentes y listas. Las tablas organizan datos en filas y columnas dentro de un documento de Word.'],
+  ['Guardar y formatos','Guardar conserva el trabajo en el dispositivo o en la nube. .docx es el formato de Word; .pdf es de solo lectura y conserva el diseño para compartir.'],
+  ['Hojas de cálculo','Una hoja de cálculo organiza datos en celdas y permite fórmulas y gráficos. En Excel, =SUMA(A1:B1) con A1=5 y B1=3 da 8.'],
+  ['Formato condicional','Resalta automáticamente celdas que cumplen una regla, por ejemplo valores mayores a 10. Es útil para detectar datos importantes de un vistazo.'],
+  ['Internet y navegadores','Un navegador como Brave permite acceder a la web. Los hipervínculos conectan páginas y documentos; Enlaces y recursos en la nube facilitan el trabajo colaborativo.']
+ ],
+ 'Lenguaje y comunicación':[
+  ['Proceso comunicativo','La comunicación implica un emisor que envía un mensaje por un canal a un receptor, dentro de un contexto. El canal es el medio que transporta el mensaje.'],
+  ['Funciones del lenguaje','El lenguaje puede informar, persuadir, expresar emociones, apelar al interlocutor o describir. Identificar la función ayuda a interpretar mejor un texto.'],
+  ['Coherencia, cohesión y claridad','La coherencia hace que las ideas tengan sentido en conjunto; la cohesión conecta las oraciones con conectores; la claridad evita ambigüedades.'],
+  ['El párrafo','Un párrafo reúne una idea central y oraciones que la explican o complementan. debe ser claro, unitario y estar bien puntuado.'],
+  ['Relaciones entre ideas','"Por lo tanto" indica causalidad; "aunque" indica concesión; "y" indica adición; "pero" indica oposición. Reconocerlas mejora la comprensión lectora.'],
+  ['Registro formal','En un informe o documento académico se evitan coloquialismos y se prefiere un registro formal: oraciones completas, vocabulario preciso y puntuación correcta.'],
+  ['Escucha activa','Escuchar activamente implica prestar atención, no interrumpir, preguntar y parafrasear lo entendido. Es parte esencial de una comunicación eficaz.']
+ ]
+};
 /* ============ Widgets ============ */
 const WIDGETS = {
   resumen: { view:'inicio', title:'Resumen', icon:'chart', span:'md:col-span-12', render(){
