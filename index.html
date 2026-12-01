@@ -426,7 +426,7 @@
 
 <script>
 /* ============ Constantes ============ */
-const APP_VERSION = '2026-11-31.8';
+const APP_VERSION = '2026-11-31.9';
 const FIREBASE_URL = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.app';
 const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
@@ -2811,7 +2811,7 @@ function mountIcons(){
 }
 function enterApp(){
   // Mantener el login visible hasta tener los datos de Firebase: un solo repintado
-  applyTheme(); mountIcons(); initNavGroups(); updateNetChip(); checkVersion();
+  applyTheme(); applyXmas(); mountIcons(); initNavGroups(); updateNetChip(); checkVersion();
   let lastPullAt=0;
   const tryPull=()=>{
     const s=state.sync||{}; if(!canUseNetwork()||!s.autoSync||syncing)return;
