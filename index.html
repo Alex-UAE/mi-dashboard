@@ -777,7 +777,7 @@ function applyXmas(withSound){
   lights.innerHTML=Array.from({length:30},(_,i)=>`<i style="--c:${colors[i%colors.length]};--d:${(i%7)*.14}s"></i>`).join('');
   snow.innerHTML=c.snow?Array.from({length:38},(_,i)=>{
     const size=8+(i%5)*3, drift=(i%2?1:-1)*(20+(i%4)*15);
-    return `<i style="--l:${(i*37)%100}%;--s:${size}px;--t:${7+(i%6)*2}s;--d:${(i%9)*-1.3}s;--drift:${drift}px">${i%3?'❄':'•'}</i>`;
+    return `<i style="--l:${(i*37)%100}%;--s:${size}px;--t:${7+(i%6)*2}s;--d:${(i%9)*-1.3}s;--drift:${drift}px"></i>`;
   }).join(''):'';
   if(withSound && c.enabled && c.sounds) playXmasJingle();
 }
