@@ -551,6 +551,7 @@ function loadState(){
       media: Array.isArray(p.media) ? p.media : d.media,
       tasks: normalizeTasks(p.tasks || d.tasks),
       notify: { ...d.notify, ...(p.notify||{}) },
+      christmas: { ...d.christmas, ...(p.christmas||{}) },
       placements: { ...(p.placements||{}) },
       extraWidgets: Array.isArray(p.extraWidgets) ? p.extraWidgets : [],
       sizeOverrides: { ...(p.sizeOverrides||{}) },
@@ -2623,7 +2624,8 @@ function applyImported(data){
     sync:{...d.sync,...(data.sync||{})},
     ai:{...d.ai,...(data.ai||{}),key:data.ai?.key||aiKey,model:data.ai?.model||d.ai.model},
     spotify: data.spotify?.access ? {...d.spotify,...(data.spotify||{})} : {...d.spotify,...(state.spotify||{})},
-    lyrics: {...d.lyrics,...(data.lyrics||{})} };
+    lyrics: {...d.lyrics,...(data.lyrics||{})},
+    christmas: {...d.christmas,...(data.christmas||{})} };
   if (norm(state) !== before && appReady) renderAll();
   save();
 }
