@@ -1682,7 +1682,7 @@ function renderWidgets(){
         if(!c.enabled) return `<button data-act="xmas-toggle" class="btn btn-ghost btn-sm">🎄 Modo navideño</button>`;
         return `<div class="w-full flex flex-wrap items-center gap-2 mt-1 pt-2" style="border-top:1px solid rgba(34,197,94,.3)">
           <button data-act="xmas-toggle" class="btn btn-sm">🎄 Desactivar</button>
-          <label class="flex items-center gap-1 text-[11px]" style="color:var(--muted)"><input type="checkbox" id="xmasSnow" ${c.snow?'checked':''}> Nieve</label>
+          <label class="flex items-center gap-1 text-[11px]" style="color:var(--muted)"><input type="checkbox" id="xmasSnowOn" ${c.snow?'checked':''}> Nieve</label>
           <label class="flex items-center gap-1 text-[11px]" style="color:var(--muted)"><input type="checkbox" id="xmasSounds" ${c.sounds?'checked':''}> Sonidos</label>
           <select id="xmasPalette" class="input w-auto py-1 text-[11px]"><option value="classic" ${c.palette==='classic'?'selected':''}>Clásico</option><option value="gold" ${c.palette==='gold'?'selected':''}>Dorado</option><option value="snow" ${c.palette==='snow'?'selected':''}>Nieve</option></select>
           <button data-act="xmas-sound" class="btn btn-ghost btn-sm">🔔 Probar sonido</button>
