@@ -130,6 +130,23 @@
   .eq i{display:block;width:3px;background:var(--accent);border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
   .eq i:nth-child(1){height:6px}.eq i:nth-child(2){height:12px;animation-delay:.15s}.eq i:nth-child(3){height:8px;animation-delay:.3s}.eq i:nth-child(4){height:11px;animation-delay:.45s}
   @keyframes eq{from{height:3px}to{height:14px}}
+  /* ============ Modo navideño ============ */
+  #xmasDecor{display:none}
+  body.xmas #xmasDecor{display:block}
+  .xmas-lights{position:fixed;top:0;left:0;right:0;height:7px;z-index:70;pointer-events:none;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(90deg,#14532d,#166534,#14532d);box-shadow:0 2px 12px rgba(34,197,94,.4)}
+  .xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px 3px var(--c);animation:xmasBlink 1.1s ease-in-out infinite alternate;animation-delay:var(--d)}
+  @keyframes xmasBlink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+  .xmas-snow{position:fixed;inset:0;z-index:69;pointer-events:none;overflow:hidden}
+  .xmas-snow i{position:absolute;top:-20px;left:var(--l);font-size:var(--s);color:#fff;opacity:.85;animation:xmasFall var(--t) linear infinite;animation-delay:var(--d)}
+  @keyframes xmasFall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+  body.xmas .widget h3::after{content:" 🎄"}
+  body.xmas #greeting::before{content:"🎄 "}
+  body.xmas .panel-hover::before{background:linear-gradient(90deg,#22c55e,#ef4444,#fbbf24,#22c55e)}
+  body.xmas .nav-item.active{background:linear-gradient(90deg,rgba(34,197,94,.22),rgba(239,68,68,.12));box-shadow:inset 3px 0 0 #22c55e}
+  body.xmas .w-icon{background:linear-gradient(135deg,#22c55e,#ef4444);box-shadow:0 3px 10px rgba(34,197,94,.35)}
+  body.xmas .btn:not(.btn-ghost){background:linear-gradient(135deg,#16a34a,#dc2626)}
+  body.xmas.christmas-gold .btn:not(.btn-ghost){background:linear-gradient(135deg,#b45309,#fbbf24);color:#1c1917}
+  body.xmas.christmas-snow .btn:not(.btn-ghost){background:linear-gradient(135deg,#0ea5e9,#e0f2fe);color:#082f49}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .task-done .task-title{text-decoration:line-through;color:#666}
   input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:var(--border)}
