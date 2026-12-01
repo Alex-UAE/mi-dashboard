@@ -147,6 +147,28 @@
   body.xmas .btn:not(.btn-ghost){background:linear-gradient(135deg,#16a34a,#dc2626)}
   body.xmas.christmas-gold .btn:not(.btn-ghost){background:linear-gradient(135deg,#b45309,#fbbf24);color:#1c1917}
   body.xmas.christmas-snow .btn:not(.btn-ghost){background:linear-gradient(135deg,#0ea5e9,#e0f2fe);color:#082f49}
+  /* Estilo Minecraft navideño */
+  .xmas-tree{display:none;width:72px;height:88px;margin:.4rem auto 0;image-rendering:pixelated}
+  body.xmas.mc-on .xmas-tree{display:block}
+  body.xmas.mc-on{background-color:#0d1a0d;background-image:linear-gradient(rgba(93,156,60,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(93,156,60,.07) 1px,transparent 1px);background-size:24px 24px}
+  body.xmas.mc-on .xmas-lights{height:12px;background:repeating-linear-gradient(90deg,#3f7a2e 0 16px,#2c5a20 16px 32px);box-shadow:0 3px 0 #000}
+  body.xmas.mc-on .xmas-lights i{width:10px;height:10px;border-radius:0;box-shadow:0 0 0 2px #000,0 0 12px 2px var(--c);animation:xmasBlink 1s steps(2,end) infinite alternate}
+  body.xmas.mc-on .xmas-snow i{font-size:0;width:var(--s);height:var(--s);background:#fff;box-shadow:0 0 0 1px #b9dcff;opacity:.9;animation-name:xmasFallMc}
+  @keyframes xmasFallMc{to{transform:translate3d(var(--drift),110vh,0)}}
+  body.xmas.mc-on .widget,body.xmas.mc-on .panel{border-radius:0!important;border:3px solid!important;border-color:#8a8a8a #3a3a3a #3a3a3a #8a8a8a!important;box-shadow:4px 4px 0 #000!important}
+  body.xmas.mc-on .widget>div:first-child{border-bottom:3px solid #3a3a3a;background:#2f6b2f!important}
+  body.xmas.mc-on .widget h3{font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.9;letter-spacing:0}
+  body.xmas.mc-on .widget-foot{background:#243019!important;color:#b9e38f!important;border-top:2px solid #3a3a3a}
+  body.xmas.mc-on .btn:not(.btn-ghost),body.xmas.mc-on .btn-ghost{border-radius:0!important;border:3px solid!important;border-color:#7ac54f #2c5a20 #2c5a20 #7ac54f!important;box-shadow:3px 3px 0 #000!important;font-family:'Press Start 2P',monospace;font-size:9px!important;line-height:1.6}
+  body.xmas.mc-on .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000!important}
+  body.xmas.mc-on .w-icon{border-radius:0!important;border:2px solid #d6f5b0;box-shadow:2px 2px 0 #000!important}
+  body.xmas.mc-on .nav-item.active{border-radius:0!important;border:2px solid #7ac54f;box-shadow:3px 3px 0 #000!important;background:#2f6b2f!important;color:#fff!important}
+  body.xmas.mc-on #greeting{font-family:'Press Start 2P',monospace;font-size:13px;text-shadow:2px 2px 0 #000}
+  body.xmas.mc-on .stat-card,body.xmas.mc-on .lyric-line,body.xmas.mc-on .rounded-xl{border-radius:0!important}
+  body.xmas.mc-on .stat-card{border:2px solid #5d9c3c;box-shadow:3px 3px 0 #000}
+  body.xmas.mc-on .chip{border-radius:0!important;font-family:'Press Start 2P',monospace;font-size:8px}
+  body.xmas.mc-on .panel-hover::before{height:4px;background:repeating-linear-gradient(90deg,#22c55e 0 12px,#ef4444 12px 24px,#fbbf24 24px 36px)}
+  body.xmas.mc-on #sideProfile>div{border-radius:0!important;border:2px solid #3a3a3a}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .task-done .task-title{text-decoration:line-through;color:#666}
   input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:var(--border)}
