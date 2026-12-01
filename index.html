@@ -1744,10 +1744,18 @@ const WIDGETS = {
     if(!currentTheorySubject||!THEORY[currentTheorySubject]) currentTheorySubject=subs[0];
     const sub=currentTheorySubject;
     const pills=`<div class="flex gap-2 overflow-x-auto pb-2 mb-4" id="theoryMenu">${subs.map(x=>`<button class="chip shrink-0 cursor-pointer" data-act="theory-sub" data-subject="${esc(x)}" style="${x===sub?`background:var(--accent-soft);border-color:var(--accent);color:var(--accent)`:''}">${esc(x)}</button>`).join('')}</div>`;
-    const items=THEORY[sub].map(([t,b],i)=>`<details class="rounded-xl mb-2" style="background:var(--panel2);border:1px solid var(--border)" ${i===0?'open':''}>
-      <summary class="cursor-pointer px-4 py-3 text-sm font-bold" style="color:var(--accent)">${esc(t)}</summary>
-      <div class="px-4 pb-4 -mt-1 text-xs leading-relaxed" style="color:var(--muted)">${esc(b)}</div></details>`).join('');
-    return pills+`<div class="text-[11px] mb-3" style="color:var(--muted)">${THEORY[sub].length} temas de ${esc(sub)} · toca un tema para desplegarlo</div>`+items;
+    const items=THEORY[sub].map(([t,b],i)=>{
+      const ex=(THEORY_EXAMPLES[sub]||[])[i]||'', g=(THEORY_GRAPHS[sub]||{})[i];
+      return `<details class="rounded-xl mb-2" style="background:var(--panel2);border:1px solid var(--border)" ${i===0?'open':''}>
+        <summary class="cursor-pointer px-4 py-3 text-sm font-bold" style="color:var(--accent)">${esc(t)}</summary>
+        <div class="px-4 pb-4 -mt-1">
+          <p class="text-xs leading-relaxed" style="color:var(--muted)">${esc(b)}</p>
+          ${g?`<div class="mt-3 rounded-lg p-2 overflow-x-auto" style="background:var(--panel);border:1px solid var(--border);color:var(--accent)">${theoryGraphic(g)}</div>`:''}
+          ${ex?`<div class="mt-3 rounded-lg p-2.5 text-[11px] leading-relaxed" style="background:var(--accent-soft);border-left:3px solid var(--accent);color:var(--text)">${esc(ex)}</div>`:''}
+        </div></details>`;
+    }).join('');
+    const nGraphs=Object.keys(THEORY_GRAPHS[sub]||{}).length;
+    return pills+`<div class="text-[11px] mb-3" style="color:var(--muted)">${THEORY[sub].length} temas de ${esc(sub)} · ${nGraphs} gráficos y ejemplos · toca un tema para desplegarlo</div>`+items;
   }},
   lyrics: { view:'lyrics', title:'Letras y traducción', icon:'note', span:'md:col-span-12', render(){
     const t=state.lastfm?.track, L=lyricsState;
