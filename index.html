@@ -1928,9 +1928,9 @@ $('#widgets').addEventListener('input', e=>{
 });
 $('#widgets').addEventListener('change', async e=>{
   if(e.target.id==='lyricsLang'){ state.lyrics.targetLang=e.target.value; save(); translateLyrics(); return; }
-  if(e.target.id==='xmasSnow'||e.target.id==='xmasSounds'||e.target.id==='xmasPalette'){
+  if(e.target.id==='xmasSnowOn'||e.target.id==='xmasSounds'||e.target.id==='xmasPalette'){
     const c=state.christmas;
-    if(e.target.id==='xmasSnow') c.snow=e.target.checked;
+    if(e.target.id==='xmasSnowOn') c.snow=e.target.checked;
     if(e.target.id==='xmasSounds') c.sounds=e.target.checked;
     if(e.target.id==='xmasPalette') c.palette=e.target.value;
     save(); applyXmas(); return;
