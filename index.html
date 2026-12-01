@@ -1272,6 +1272,111 @@ const THEORY={
   ['Escucha activa','Escuchar activamente implica prestar atención, no interrumpir, preguntar y parafrasear lo entendido. Es parte esencial de una comunicación eficaz.']
  ]
 };
+/* ============ Ejemplos y figuras de teoría ============ */
+const THEORY_EXAMPLES={
+ 'Física':[
+  'Ejemplo: 1 km = 1000 m; 2 kg = 2000 g.',
+  'Ejemplo: "20 m/s al norte" es vector; "20 m/s" es rapidez escalar.',
+  'Ejemplo: el ventilador de una PC mueve aire: convección.',
+  'Ejemplo: m = 2 kg, c = 1000, ΔT = 5 °C → Q = 10000 J.',
+  'Ejemplo: 30 °C = 86 °F; el cero absoluto es 0 K.',
+  'Ejemplo: I = 2 A y R = 10 Ω → P = 40 W.',
+  'Ejemplo: medir 9.8, 9.9, 9.8 es preciso; si el valor real es 10, no es exacto.',
+  'Ejemplo: 20 m/s × 4 s = 80 m.'
+ ],
+ 'Cálculo diferencial':[
+  'Ejemplo: f(2) = 2(2)+3 = 7; cada x tiene un solo resultado.',
+  'Ejemplo: f(x)=2x+3 es lineal, con pendiente 2.',
+  'Ejemplo: f(x)=x² es par; f(x)=x³ es impar.',
+  'Ejemplo: |−5| = 5 y |3| = 3.',
+  'Ejemplo: P(x)=x²−4 tiene raíces en x=2 y x=−2.',
+  'Ejemplo: dividir x²−4 entre (x−2) da x+2.',
+  'Ejemplo: f(x)=2x+3 es creciente: si x aumenta, f(x) aumenta.',
+  'Ejemplo: si f(x)=x², f’(x)=2x; en x=3 la pendiente es 6.'
+ ],
+ 'Computación y sociedad':[
+  'Ejemplo: escanear una hoja y guardarla como PDF.',
+  'Ejemplo: pasar de firmas en papel a flujos aprobados en la nube.',
+  'Ejemplo: asistir a clases o reuniones por videollamada desde casa.',
+  'Ejemplo: dos compañeros editan a la vez el mismo documento en la nube.',
+  'Ejemplo: un sensor de temperatura envía datos por Wi-Fi.',
+  'Ejemplo: un sensor avisa a una máquina y esta ajusta su velocidad.',
+  'Ejemplo: un mensaje que combina texto, foto y audio.'
+ ],
+ 'Fundamentos de programación':[
+  'Ejemplo: x = 5 crea una variable entera llamada x.',
+  'Ejemplo: y = x + 3 con x=5 da y=8.',
+  'Ejemplo: nombre = input("Tu nombre: "); print(nombre).',
+  'Ejemplo: if 3 > 2: print("si") imprime "si".',
+  'Ejemplo: for i in range(3) recorre 0, 1, 2.',
+  'Ejemplo: lista=[1,2,3]; lista[1] es el valor 2.',
+  'Ejemplo: def f(a): return a*2 → f(4) devuelve 8.',
+  'Ejemplo: int("5") + 1 = 6.'
+ ],
+ 'Introducción al pensamiento crítico':[
+  'Ejemplo: antes de compartir una noticia, revisar quién la publica.',
+  'Ejemplo: tesis "debo estudiar"; razón "hay examen"; evidencia "es el 7 de diciembre".',
+  'Ejemplo: "todos lo comparten, debe ser cierto" es apelación a la popularidad.',
+  'Ejemplo: el suelo mojado no demuestra que llovió.',
+  'Ejemplo: si llueve y el suelo está mojado, infiero que pudo llover.',
+  'Ejemplo: reconocer que prefieres a un equipo antes de analizar un partido.',
+  'Ejemplo: contrastar dos noticias del mismo hecho antes de creerlas.'
+ ],
+ 'Ofimática 1':[
+  'Ejemplo: escribir y guardar un informe como informe.docx.',
+  'Ejemplo: aplicar Título 1 a los encabezados genera un índice automático.',
+  'Ejemplo: una tabla de 3 columnas para comparar datos.',
+  'Ejemplo: guardar como PDF para compartir sin que se edite.',
+  'Ejemplo: =SUMA(A1:B1) con 5 y 3 devuelve 8.',
+  'Ejemplo: resaltar en rojo las notas menores a 10.',
+  'Ejemplo: abrir Moodle en Brave y seguir un enlace a un recurso.'
+ ],
+ 'Lenguaje y comunicación':[
+  'Ejemplo: yo (emisor) escribo un mensaje (canal: chat) y tú (receptor) lo lees.',
+  'Ejemplo: "¡Qué día tan bonito!" expresa una emoción.',
+  'Ejemplo: usar "por lo tanto" para unir causa y conclusión.',
+  'Ejemplo: una idea central en la primera oración y tres de apoyo.',
+  'Ejemplo: "Aunque llovía, salimos" es una relación concesiva.',
+  'Ejemplo: en un informe evitar "tipo", "cool" o abreviaturas.',
+  'Ejemplo: repetir con tus palabras lo que dijo tu compañero.'
+ ]
+};
+const THEORY_GRAPHS={
+ 'Física':{1:'vector',2:'flow',3:'blocks',4:'thermo',5:'circuit',6:'target',7:'vector'},
+ 'Cálculo diferencial':{0:'function',1:'axes',2:'symmetry',3:'vgraph',4:'axes',5:'table',6:'axes',7:'tangent'},
+ 'Computación y sociedad':{0:'flow',1:'flow',3:'cloud',4:'network',5:'network'},
+ 'Fundamentos de programación':{0:'blocks',3:'flowchart',4:'loop',5:'list',6:'function'},
+ 'Introducción al pensamiento crítico':{1:'argument',2:'flow',3:'flow'},
+ 'Ofimática 1':{1:'flow',3:'table',4:'table',5:'table'},
+ 'Lenguaje y comunicación':{0:'comms',3:'blocks',4:'flow'}
+};
+function theoryGraphic(type){
+  const box=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".9"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle">${t}</text>`;
+  const arrow=(x1,y,x2)=>`<path d="M${x1} ${y} L${x2-6} ${y} m-5 -4 5 4 -5 4" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+  const wrap=b=>`<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" style="max-width:340px" font-family="Inter,sans-serif" font-size="10" fill="currentColor">${b}</svg>`;
+  const bodies={
+    flow:()=>box(8,40,85,40,'A')+arrow(95,60,118)+box(118,40,85,40,'B')+arrow(205,60,228)+box(228,40,85,40,'C'),
+    blocks:()=>box(25,35,270,50,'m · c · ΔT  =  Q'),
+    axes:()=>`<path d="M30 100 L295 100 M30 100 L30 15" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M40 90 L280 30" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="160" cy="60" r="3" fill="currentColor"/><text x="250" y="112">x</text><text x="14" y="22">y</text>`,
+    vgraph:()=>`<path d="M30 100 L295 100 M30 100 L30 15" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M50 95 L160 20 L270 95" stroke="currentColor" stroke-width="2" fill="none"/><text x="150" y="112">0</text>`,
+    symmetry:()=>`<path d="M30 100 L295 100 M160 100 L160 15" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M60 30 Q160 110 260 30" stroke="currentColor" stroke-width="2" fill="none"/><text x="150" y="112">0</text><text x="250" y="25">f(−x)=f(x)</text>`,
+    tangent:()=>`<path d="M30 100 L295 100 M30 100 L30 15" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M40 95 Q160 10 280 95" stroke="currentColor" stroke-width="2" fill="none"/><path d="M120 55 L200 30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="160" cy="43" r="3" fill="currentColor"/>`,
+    circuit:()=>`<path d="M40 60 H100 M220 60 H280 M40 60 V30 H280 V60" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M100 60 l10 -12 10 12 10 -12 10 12 10 -12 10 12 10 -12 10 12 10 -12 10 12 10 -12 10 12 10 -12 10 12" stroke="currentColor" stroke-width="1.5" fill="none"/><text x="160" y="92">R = 10 Ω</text><text x="36" y="50">I = 2 A</text>`,
+    thermo:()=>`<rect x="145" y="12" width="30" height="78" rx="15" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="160" cy="98" r="15" fill="currentColor" opacity=".8"/><rect x="155" y="45" width="10" height="45" fill="currentColor"/><path d="M180 30 h20 M180 60 h20 M180 90 h20" stroke="currentColor"/><text x="205" y="34">100 °C</text><text x="205" y="64">50 °C</text><text x="205" y="94">0 °C</text>`,
+    target:()=>`<circle cx="100" cy="60" r="40" fill="none" stroke="currentColor"/><circle cx="100" cy="60" r="25" fill="none" stroke="currentColor"/><circle cx="100" cy="60" r="10" fill="currentColor"/><circle cx="104" cy="56" r="3" fill="currentColor"/><circle cx="96" cy="63" r="3" fill="currentColor"/><circle cx="245" cy="48" r="3" fill="currentColor"/><circle cx="252" cy="62" r="3" fill="currentColor"/><circle cx="240" cy="70" r="3" fill="currentColor"/><text x="200" y="100">preciso</text><text x="70" y="115">exacto</text>`,
+    vector:()=>`<path d="M40 80 L250 80 m-8 -6 8 6 -8 6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="40" cy="80" r="4" fill="currentColor"/><text x="120" y="70">magnitud</text><text x="120" y="100">dirección →</text>`,
+    cloud:()=>`<path d="M120 30 q10 -20 30 -10 q15 -20 35 0 q25 -5 25 18 q15 5 10 20 H115 q-20 0 -15 -20 q5 -15 20 -8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="160" y="58" text-anchor="middle">nube</text>${box(30,85,70,25,'PC')}${box(220,85,70,25,'Móvil')}<path d="M65 85 V70 L120 55 M255 85 V70 L200 55" stroke="currentColor" stroke-dasharray="4 3" fill="none"/>`,
+    network:()=>`<circle cx="160" cy="55" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="160" y="59" text-anchor="middle">IoT</text><circle cx="60" cy="30" r="10" fill="none" stroke="currentColor"/><circle cx="265" cy="35" r="10" fill="none" stroke="currentColor"/><circle cx="160" cy="100" r="10" fill="none" stroke="currentColor"/><path d="M75 35 L145 50 M250 42 L175 50 M160 72 V88" stroke="currentColor" stroke-dasharray="4 3"/>`,
+    flowchart:()=>`<path d="M160 12 L195 40 L160 68 L125 40 Z" fill="none" stroke="currentColor"/><text x="160" y="44" text-anchor="middle">if</text><path d="M160 68 V85 M125 40 H60 V85 M195 40 H260 V85" stroke="currentColor" fill="none"/><text x="55" y="103">else</text><text x="165" y="103">then</text>`,
+    loop:()=>`<path d="M95 60 a65 45 0 1 1 130 0 a65 45 0 1 1 -130 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M250 50 l8 10 -12 4" fill="none" stroke="currentColor"/><text x="160" y="65" text-anchor="middle">while / for</text>`,
+    list:()=>[0,1,2,3].map((n,i)=>box(30+i*70,40,60,40,String(n))).join('')+`<text x="60" y="105">0</text><text x="130" y="105">1</text><text x="200" y="105">2</text><text x="270" y="105">3</text>`,
+    function:()=>box(20,40,70,40,'x')+arrow(92,60,122)+box(122,35,75,50,'f(x)')+arrow(199,60,229)+box(229,40,70,40,'f(x)'),
+    table:()=>`<rect x="40" y="20" width="240" height="80" fill="none" stroke="currentColor"/><path d="M40 60 H280 M120 20 V100 M200 20 V100" stroke="currentColor"/><text x="80" y="45" text-anchor="middle">A</text><text x="160" y="45" text-anchor="middle">B</text><text x="240" y="45" text-anchor="middle">C</text><text x="80" y="85" text-anchor="middle">5</text><text x="160" y="85" text-anchor="middle">3</text><text x="240" y="85" text-anchor="middle">8</text>`,
+    argument:()=>box(60,10,200,25,'Tesis')+box(60,48,200,25,'Razones')+box(60,86,200,25,'Evidencia')+`<path d="M160 35 V48 M160 73 V86" stroke="currentColor"/>`,
+    comms:()=>box(10,40,75,40,'Emisor')+arrow(87,60,110)+box(110,40,100,40,'Canal')+arrow(212,60,235)+box(235,40,75,40,'Receptor')
+  };
+  return wrap((bodies[type]||bodies.flow)());
+}
 /* ============ Widgets ============ */
 const WIDGETS = {
   resumen: { view:'inicio', title:'Resumen', icon:'chart', span:'md:col-span-12', render(){
