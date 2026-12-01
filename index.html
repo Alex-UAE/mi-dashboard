@@ -263,6 +263,7 @@
       <div class="pt-3 mt-3 border-t" style="border-color:var(--border)"><button class="nav-item" data-section="ajustes"><span data-icon="settings"></span>Ajustes</button></div>
     </nav>
     <div class="relative p-3 border-t" style="border-color:var(--border)">
+      <div id="xmasTree" class="xmas-tree" aria-hidden="true"></div>
       <div id="sideProfile"></div>
       <button id="profileMenuBtn" class="absolute right-5 top-5 z-20 flex h-7 w-7 items-center justify-center rounded-lg" style="background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.25)" title="Perfil y ajustes"><span data-icon="menu"></span></button>
       <div id="profileMenu" class="hidden absolute right-3 bottom-[5.4rem] z-30 w-44 rounded-xl p-1" style="background:var(--panel2);border:1px solid var(--border);box-shadow:0 12px 30px rgba(0,0,0,.6)">
@@ -575,7 +576,7 @@ function defaults(){
     sync: { autoSync:true, pullOnLogin:true, lastSync:'', syncedAt:'' },
     editMode: false,
     notify: { enabled:false, notified:[] },
-    christmas: { enabled:false, snow:true, sounds:true, palette:'classic' }
+    christmas: { enabled:false, snow:true, sounds:true, palette:'classic', blocks:true, tree:true }
   };
 }
 function loadState(){
