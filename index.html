@@ -730,15 +730,35 @@ function playXmasJingle(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
     const ctx=new AC(), now=ctx.currentTime;
-    [[659,0],[659,.18],[659,.4],[523,.62],[659,.8],[784,1.05],[392,1.35],[523,1.6]].forEach(([f,t])=>{
-      const o=ctx.createOscillator(), g=ctx.createGain();
-      o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0,now+t); g.gain.linearRampToValueAtTime(.14,now+t+.02); g.gain.exponentialRampToValueAtTime(.001,now+t+.3);
-      o.connect(g); g.connect(ctx.destination); o.start(now+t); o.stop(now+t+.32);
+    [[659,0,.16],[659,.19,.16],[659,.42,.16],[523,.65,.16],[659,.82,.16],[784,1.05,.16],[523,1.3,.16],[392,1.5,.18],[523,1.72,.4]].forEach(([f,t,d])=>{
+      const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain();
+      o.type='square'; o2.type='square'; o.frequency.value=f; o2.frequency.value=f/2;
+      g.gain.setValueAtTime(0,now+t); g.gain.linearRampToValueAtTime(.085,now+t+.01);
+      g.gain.setValueAtTime(.085,now+t+Math.max(.02,d-.05)); g.gain.linearRampToValueAtTime(.001,now+t+d);
+      o.connect(g); o2.connect(g); g.connect(ctx.destination);
+      o.start(now+t); o2.start(now+t); o.stop(now+t+d); o2.stop(now+t+d);
     });
-    setTimeout(()=>ctx.close(),2400);
+    setTimeout(()=>ctx.close(),2600);
   }catch(e){}
 }
+function playPlaceSound(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    const ctx=new AC(), o=ctx.createOscillator(), g=ctx.createGain(), now=ctx.currentTime;
+    o.type='square'; o.frequency.setValueAtTime(880,now); o.frequency.exponentialRampToValueAtTime(330,now+.09);
+    g.gain.setValueAtTime(.07,now); g.gain.exponentialRampToValueAtTime(.001,now+.1);
+    o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+.11);
+    setTimeout(()=>ctx.close(),400);
+  }catch(e){}
+}
+const XMAS_TREE_SVG='<svg viewBox="0 0 16 20" width="100%" height="100%" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'
+ +'<rect x="7" y="0" width="2" height="2" fill="#f5c542"/><rect x="6" y="2" width="4" height="2" fill="#2f6b2f"/>'
+ +'<rect x="5" y="4" width="6" height="2" fill="#3f8f3f"/><rect x="4" y="6" width="8" height="3" fill="#2f6b2f"/>'
+ +'<rect x="3" y="9" width="10" height="3" fill="#3f8f3f"/><rect x="2" y="12" width="12" height="3" fill="#2f6b2f"/>'
+ +'<rect x="6" y="15" width="4" height="3" fill="#7a4a1e"/>'
+ +'<rect x="6" y="5" width="1" height="1" fill="#ef4444"/><rect x="9" y="7" width="1" height="1" fill="#fff"/>'
+ +'<rect x="4" y="10" width="1" height="1" fill="#f5c542"/><rect x="10" y="11" width="1" height="1" fill="#ef4444"/>'
+ +'<rect x="7" y="13" width="1" height="1" fill="#fff"/></svg>';
 function applyXmas(withSound){
   const c=state.christmas||{}, b=document.body;
   b.classList.toggle('xmas',!!c.enabled);
