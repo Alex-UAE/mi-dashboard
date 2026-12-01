@@ -452,7 +452,7 @@
 
 <script>
 /* ============ Constantes ============ */
-const APP_VERSION = '2026-11-31.11';
+const APP_VERSION = '2026-12-01.1';
 const FIREBASE_URL = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.app';
 const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
@@ -1966,6 +1966,7 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='sim-ask-back') simAsk('¿SEGURO QUE QUIERE REGRESA AL MENÚ?',()=>{ currentSimSubject=null; currentView='estudiar'; renderWidgets(); },false);
   else if(act==='sim-ask-finish') simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
   else if(act==='sim-review') showSimReview();
+  else if(act==='theory-sub'){ currentTheorySubject=btn.dataset.subject; animateWidgets=true; renderWidgets(); }
   else if(act==='lyrics-search') fetchLyrics(true);
   else if(act==='sim-retry') simRetry();
   else if(act==='sim-reset') simAsk('¿RESETEAR EL SIMULACRO DE '+currentSimSubject+'? Se borrarán las respuestas y volverá a empezar.',()=>{
