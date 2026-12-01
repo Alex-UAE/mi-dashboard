@@ -1867,6 +1867,11 @@ $('#widgets').addEventListener('click', e=>{
     state.python={completed:[],xp:0,streak:0,lastDay:'',dailyCount:0,dailyDate:'',locks:{}};
     save(); renderWidgets(); toast('Curso reiniciado');
   }
+  else if(act==='xmas-toggle'){
+    state.christmas.enabled=!state.christmas.enabled; save(); applyXmas(true); renderWidgets();
+    toast(state.christmas.enabled?'🎄 Modo navideño activado':'Modo navideño desactivado');
+  }
+  else if(act==='xmas-sound'){ playXmasJingle(); toast('🔔'); }
   else if(act==='open-add-widget'){ openAddWidget(); }
   else if(act==='auto-order'){
     state.widgetOrder=defaults().widgetOrder; state.hiddenWidgets=[];
