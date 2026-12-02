@@ -2929,6 +2929,16 @@ function mergeAttendance(local,remote){
   return out.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.subject||'').localeCompare(b.subject||''));
 }
 function serializable(){ const { github, ...clean } = state; return clean; }
+async function restoreNotes(){
+  try{
+    const r=await fetch(`${FIREBASE_URL}/dashboard.json?v=${Date.now()}`,{cache:'no-store'});
+    if(!r.ok) throw new Error('red');
+    const rem=await r.json();
+    if(!rem?.notes||rem.notes==='Mis notas rápidas...'){ toast('No hay nota guardada en la nube'); return; }
+    state.notes=rem.notes; state.notesAt=Date.now();
+    save(); renderWidgets(); toast('Nota recuperada de la nube');
+  }catch(e){ toast('No se pudo recuperar la nota'); }
+}
 function mergeNotes(local,remote){
   const l={notes:local?.notes||'',notesAt:Number(local?.notesAt)||0};
   const r={notes:remote?.notes||'',notesAt:Number(remote?.notesAt)||0};
