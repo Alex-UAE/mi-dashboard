@@ -3004,7 +3004,11 @@ async function fbPull(silent){
   if(!res.ok) throw new Error('HTTP '+res.status);
   const remote=await res.json();
   if(!remote||typeof remote!=='object'||!Array.isArray(remote.tasks)) return;
-  if(silent&&remote.sync?.syncedAt&&state.sync.syncedAt&&new Date(remote.sync.syncedAt)<=new Date(state.sync.syncedAt)) return;
+  if(silent&&remote.sync?.syncedAt&&state.sync.syncedAt&&new Date(remote.sync.syncedAt)<=new Date(state.sync.syncedAt)){
+    const localEmpty=!state.notes||state.notes==='Mis notas rápidas...';
+    const remoteHas=!!remote.notes&&remote.notes!=='Mis notas rápidas...';
+    if(!(localEmpty&&remoteHas)) return;
+  }
   syncing=true;
   try{ applyImported(remote); state.sync.lastSync=new Date().toISOString(); save(); }
   finally{ syncing=false; }
