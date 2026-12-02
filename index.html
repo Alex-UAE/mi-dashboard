@@ -2086,6 +2086,11 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='sim-ask-back') simAsk('¿SEGURO QUE QUIERE REGRESA AL MENÚ?',()=>{ currentSimSubject=null; currentView='estudiar'; renderWidgets(); },false);
   else if(act==='sim-ask-finish') simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
   else if(act==='sim-review') showSimReview();
+  else if(act==='notes-history'){ showNoteHistory=!showNoteHistory; renderWidgets(); }
+  else if(act==='notes-hist-restore'){
+    const hist=(state.noteHistory||[]).slice().reverse(), h=hist[+btn.dataset.i];
+    if(h){ state.notes=h.text; state.notesAt=Date.now(); save(); renderWidgets(); toast('Versión restaurada'); }
+  }
   else if(act==='notes-restore') restoreNotes();
   else if(act==='theory-sub'){ currentTheorySubject=btn.dataset.subject; animateWidgets=true; renderWidgets(); }
   else if(act==='lyrics-search') fetchLyrics(true);
