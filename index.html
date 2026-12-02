@@ -2167,8 +2167,9 @@ $('#widgets').addEventListener('input', e=>{
   if(el.id==='lfUser'){ state.lastfm.user=el.value.trim(); save(); return; }
   if(el.id==='lfKey'){ state.lastfm.key=el.value.trim(); save(); return; }
   if(el.id==='notesArea'){
-    state.notes=el.value; $('#notesCount').textContent=el.value.length+' caracteres'; $('#notesStatus').textContent='Guardando...';
-    clearTimeout(el._t); el._t=setTimeout(()=>{save(); $('#notesStatus').textContent='Guardado ✓';},500);
+    state.notes=el.value; state.notesAt=Date.now();
+    $('#notesCount').textContent=el.value.length+' caracteres';
+    save(); $('#notesStatus').textContent='Guardado ✓';
   }
 });
 $('#widgets').addEventListener('change', async e=>{
