@@ -2973,6 +2973,7 @@ async function fbPush(){
         state.attendance=mergeAttendance(state.attendance,rem.attendance);
         state.shortcuts=mergeByKey(state.shortcuts,rem.shortcuts,s=>(s.url||'')+'|'+(s.name||''));
         state.tasks=normalizeTasks(mergeByKey(state.tasks,rem.tasks,r=>r.id));
+        const nm=mergeNotes(state,rem); state.notes=nm.notes; state.notesAt=nm.notesAt;
       }
     }catch(e){}
     const res=await fetch(`${FIREBASE_URL}/dashboard.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serializable())});
