@@ -1495,7 +1495,10 @@ const WIDGETS = {
   }},
   notas: { view:'notas', title:'Notas rápidas', icon:'note', span:'md:col-span-12', render(){
     return `<textarea id="notesArea" class="input min-h-[220px]" placeholder="Escribe tus notas...">${esc(state.notes)}</textarea>
-      <div class="flex justify-between mt-2 text-[11px]" style="color:var(--muted)"><span id="notesStatus">Guardado automático</span><span id="notesCount">${state.notes.length} caracteres</span></div>`;
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px]" style="color:var(--muted)">
+        <span id="notesStatus">Guardado automático</span>
+        <span class="flex items-center gap-2"><span id="notesCount">${(state.notes||'').length} caracteres</span><button class="btn btn-ghost btn-sm" data-act="notes-restore">${icon('refresh','h-3 w-3')} Recuperar de la nube</button></span>
+      </div>`;
   }},
   horario: { view:'horario', title:'Horario de clases', icon:'calendar', span:'md:col-span-12', render(){
     const now=new Date(), jsDay=now.getDay();
