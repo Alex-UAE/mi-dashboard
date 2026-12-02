@@ -600,7 +600,7 @@ function loadState(){
       extraWidgets: Array.isArray(p.extraWidgets) ? p.extraWidgets : [],
       sizeOverrides: { ...(p.sizeOverrides||{}) },
       widgetSizes: { ...(p.widgetSizes||{}) },
-      quote: p.quote||0, targetDate: p.targetDate||'',
+      quote: p.quote||0, targetDate: p.targetDate||'', notesAt: Number(p.notesAt)||0,
       attendance: Array.isArray(p.attendance) ? p.attendance : [],
       examsExtra: Array.isArray(p.examsExtra) ? p.examsExtra : [],
       studyScores: { ...(p.studyScores||{}) },
