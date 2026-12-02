@@ -601,6 +601,7 @@ function loadState(){
       sizeOverrides: { ...(p.sizeOverrides||{}) },
       widgetSizes: { ...(p.widgetSizes||{}) },
       quote: p.quote||0, targetDate: p.targetDate||'', notesAt: Number(p.notesAt)||0,
+      noteHistory: Array.isArray(p.noteHistory) ? p.noteHistory.slice(-12) : [],
       attendance: Array.isArray(p.attendance) ? p.attendance : [],
       examsExtra: Array.isArray(p.examsExtra) ? p.examsExtra : [],
       studyScores: { ...(p.studyScores||{}) },
