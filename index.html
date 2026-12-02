@@ -2988,6 +2988,7 @@ function applyImported(data){
     spotify: data.spotify?.access ? {...d.spotify,...(data.spotify||{})} : {...d.spotify,...(state.spotify||{})},
     lyrics: {...d.lyrics,...(data.lyrics||{})},
     christmas: {...d.christmas,...(data.christmas||{})},
+    noteHistory: mergeNoteHistory(state.noteHistory,data.noteHistory),
     ...(()=>{ const nm=mergeNotes(state,data); return {notes:nm.notes,notesAt:nm.notesAt}; })() };
   if (norm(state) !== before && appReady) renderAll();
   save();
