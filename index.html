@@ -2926,6 +2926,15 @@ function mergeAttendance(local,remote){
   return out.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.subject||'').localeCompare(b.subject||''));
 }
 function serializable(){ const { github, ...clean } = state; return clean; }
+function mergeNotes(local,remote){
+  const l={notes:local?.notes||'',notesAt:Number(local?.notesAt)||0};
+  const r={notes:remote?.notes||'',notesAt:Number(remote?.notesAt)||0};
+  const empty=s=>!s||s==='Mis notas rápidas...';
+  if(r.notesAt>l.notesAt) return r;
+  if(l.notesAt>r.notesAt) return l;
+  if(empty(l.notes)&&!empty(r.notes)) return r;
+  return l;
+}
 function applyImported(data){
   const d=defaults();
   if(!data||typeof data!=='object') return;
@@ -2946,7 +2955,8 @@ function applyImported(data){
     ai:{...d.ai,...(data.ai||{}),key:data.ai?.key||aiKey,model:data.ai?.model||d.ai.model},
     spotify: data.spotify?.access ? {...d.spotify,...(data.spotify||{})} : {...d.spotify,...(state.spotify||{})},
     lyrics: {...d.lyrics,...(data.lyrics||{})},
-    christmas: {...d.christmas,...(data.christmas||{})} };
+    christmas: {...d.christmas,...(data.christmas||{})},
+    ...(()=>{ const nm=mergeNotes(state,data); return {notes:nm.notes,notesAt:nm.notesAt}; })() };
   if (norm(state) !== before && appReady) renderAll();
   save();
 }
