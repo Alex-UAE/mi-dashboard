@@ -452,7 +452,7 @@
 
 <script>
 /* ============ Constantes ============ */
-const APP_VERSION = '2026-12-02.1';
+const APP_VERSION = '2026-12-02.2';
 const FIREBASE_URL = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.app';
 const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
@@ -3007,6 +3007,7 @@ async function fbPush(){
         state.shortcuts=mergeByKey(state.shortcuts,rem.shortcuts,s=>(s.url||'')+'|'+(s.name||''));
         state.tasks=normalizeTasks(mergeByKey(state.tasks,rem.tasks,r=>r.id));
         const nm=mergeNotes(state,rem); state.notes=nm.notes; state.notesAt=nm.notesAt;
+        state.noteHistory=mergeNoteHistory(state.noteHistory,rem.noteHistory);
       }
     }catch(e){}
     const res=await fetch(`${FIREBASE_URL}/dashboard.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(serializable())});
