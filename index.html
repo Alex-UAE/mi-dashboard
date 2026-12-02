@@ -2954,6 +2954,10 @@ async function restoreNotes(){
     save(); renderWidgets(); toast('Nota recuperada de la nube');
   }catch(e){ toast('No se pudo recuperar la nota'); }
 }
+function mergeNoteHistory(a,b){
+  const seen=new Set();
+  return [...(a||[]),...(b||[])].filter(h=>{ const k=h.at+'|'+h.text; if(seen.has(k))return false; seen.add(k); return true; }).sort((x,y)=>x.at-y.at).slice(-12);
+}
 function mergeNotes(local,remote){
   const l={notes:local?.notes||'',notesAt:Number(local?.notesAt)||0};
   const r={notes:remote?.notes||'',notesAt:Number(remote?.notesAt)||0};
