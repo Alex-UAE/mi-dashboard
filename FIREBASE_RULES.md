@@ -1,6 +1,6 @@
 # Reglas de Firebase Realtime Database
 
-Firebase报告ó: **«cualquier usuario puede leer y escribir toda la base de datos»**. Esto es real: hoy las reglas son `.read: true` y `.write: true`. No se puede corregir desde el HTML ni desde este equipo sin credenciales de administrador; hay que hacerlo en la consola.
+Firebase reportó: **«cualquier usuario puede leer y escribir toda la base de datos»**. Esto es real: hoy las reglas son `.read: true` y `.write: true`. No se puede corregir desde el HTML ni desde este equipo sin credenciales de administrador; hay que hacerlo en la consola.
 
 ## Opción recomendada (segura)
 
@@ -45,6 +45,6 @@ Si no quieres activar Auth ahora, al menos limita qué se puede escribir:
 }
 ```
 
-> Esto evita borrar la base completa desde cualquier sitio, pero **cualquiera que conozca la URL still puede escribir**. La única forma real de asegurarla es con Authentication + reglas `auth != null`.
+> Esto evita borrar la base completa desde cualquier sitio, pero **cualquiera que conozca la URL todavía puede escribir**. La única forma real de asegurarla es con Authentication + reglas `auth != null`.
 
 No pongas correos, contraseñas ni claves en las reglas.

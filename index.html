@@ -265,6 +265,7 @@
         <button class="nav-item" data-section="spotify"><span data-icon="sparkles"></span>Escuchando ahora</button>
         <button class="nav-item" data-section="lyrics"><span data-icon="note"></span>Letras y traducción</button>
         <button class="nav-item" data-section="opencodeperm"><span data-icon="settings"></span>Permisos OpenCode</button>
+        <button class="nav-item" data-section="recordatorios"><span data-icon="bell"></span>Recordatorios</button>
       </div>
 
       <button class="nav-item" data-section="perfil"><span data-icon="user"></span>Mi perfil</button>
@@ -465,7 +466,7 @@ const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
 const PASSWORD_HASH = '028e50f3e67bbd8cd6e4e1663dcac080c9e38251271c44a5a140d557ad6d41bb';
 const PRESETS = [{name:'Rojo',color:'#ef4444'},{name:'Blanco',color:'#e5e5e5'},{name:'Azul',color:'#3b82f6'},{name:'Verde',color:'#22c55e'},{name:'Violeta',color:'#a855f7'},{name:'Ámbar',color:'#f59e0b'}];
-const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario'];
+const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario','recordatorios'];
 
 const ICONS = {
   home:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10.5Z"/>',
@@ -567,7 +568,7 @@ function defaults(){
     tasks: [ {id:uid(),title:'Revisar avisos en Moodle',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null}, {id:uid(),title:'Practicar Python 30 min',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null} ],
     notes: 'Mis notas rápidas...', notesAt: 0, noteHistory: [],
     shortcuts: [ {id:uid(),name:'Moodle UAE',url:'https://uaevirtual.uagraria.edu.ec/my/'} ],
-    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario'],
+    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario','recordatorios'],
     hiddenWidgets: [],
     placements: {},
     extraWidgets: [],
@@ -587,7 +588,7 @@ function defaults(){
     ai: { key:'', model:'gemini-3.1-flash-lite' },
     sync: { autoSync:true, pullOnLogin:true, lastSync:'', syncedAt:'' },
     editMode: false,
-    notify: { enabled:false, notified:[] },
+    notify: { enabled:false, notified:[], examDays:1, taskReminder:true },
     christmas: { enabled:false, snow:true, sounds:true, palette:'classic', blocks:true, tree:true },
     opencodePerms: { enabled:false, actions:{shell:false,edit:true,write:true,patch:true,webfetch:true,websearch:true,execute:false,question:false}, updatedAt:0 }
   };
@@ -701,7 +702,7 @@ function checkDue(){
   const today=localISO(new Date());
   let changed=false;
   (state.tasks||[]).forEach(t=>{
-    if(t.date && t.date<=today && taskStatus(t)!=='hecha' && !(state.notify.notified||[]).includes(t.id)){
+    if(state.notify?.taskReminder!==false && t.date && t.date<=today && taskStatus(t)!=='hecha' && !(state.notify.notified||[]).includes(t.id)){
       fireNotify('Recordatorio: '+t.title, t.date===today?'Tarea para hoy':'Tarea vencida');
       state.notify.notified.push(t.id); changed=true;
     }
@@ -1879,6 +1880,20 @@ const WIDGETS = {
         <button class="btn btn-sm sm:col-span-3" type="submit">${icon('plus','h-4 w-4')} Registrar asistencia</button></form>
       <div class="mt-4"><div class="text-[11px] mb-1" style="color:var(--muted)">Registros (${rows.length}) · toca P, T o A para corregir</div><div class="max-h-72 overflow-y-auto pr-1">${recent||'<div class="text-xs" style="color:var(--muted)">Sin registros</div>'}</div></div>`;
   }},
+  recordatorios: { view:'recordatorios', title:'Plan de recordatorios', icon:'bell', span:'md:col-span-12', render(){
+    const n=state.notify||{}, days=Number(n.examDays)||1;
+    const soon=[...EXAMS,...(state.examsExtra||[])].map(e=>({...e,d:Math.ceil((new Date(e.date+'T'+e.time+':00').getTime()-Date.now())/86400000)})).filter(e=>e.d>=0).slice(0,5);
+    return `<div class="rounded-2xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
+      <div class="text-sm font-bold mb-3">Avisos automáticos</div>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <label class="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" id="remTask" ${n.taskReminder!==false?'checked':''}> Recordatorio de tareas</label>
+        <div><label class="label">Avisar exámenes con</label><select id="remDays" class="input"><option value="1" ${days===1?'selected':''}>1 día antes</option><option value="3" ${days===3?'selected':''}>3 días antes</option><option value="7" ${days===7?'selected':''}>7 días antes</option></select></div>
+        <div class="flex items-end"><button class="btn btn-sm w-full" id="remTest">Probar notificación</button></div>
+      </div>
+      <div class="mt-4 pt-3 border-t" style="border-color:var(--border)"><div class="text-[11px] mb-2" style="color:var(--muted)">Próximos exámenes</div>${soon.map(e=>`<div class="flex justify-between text-xs py-1"><span class="truncate">${esc(e.subject)}</span><b style="color:var(--wc)">${e.d} día${e.d===1?'':'s'}</b></div>`).join('')}</div>
+      <p class="text-[10px] mt-3" style="color:var(--muted)">Los recordatorios funcionan mientras la web/app esté abierta o en segundo plano. Para avisos con la app cerrada hace falta Web Push con servidor; dime y lo agrego.</p>
+    </div>`;
+  }},
   examhorario: { view:'examhorario', title:'Horario de exámenes', icon:'clock', span:'md:col-span-12', render(){
     const all=[...EXAMS,...(state.examsExtra||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     const fmt=d=>{ try{ return new Intl.DateTimeFormat('es-EC',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d+'T12:00:00')); }catch(e){ return d; } };
@@ -2104,7 +2119,7 @@ function updateCountdown(){
   });
 }
 function greeting(){ const h=new Date().getHours(); return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
-const NAV_GROUPS={org:['tareas','notas','horario','examhorario','asistencia'],estudio:['estudiar','examenes','python','teoria'],herramientas:['atajos','ia','spotify','lyrics','opencodeperm']};
+const NAV_GROUPS={org:['tareas','notas','horario','examhorario','asistencia'],estudio:['estudiar','examenes','python','teoria'],herramientas:['atajos','ia','spotify','lyrics','opencodeperm','recordatorios']};
 function navGroupOpen(g,open,remember){
   const btn=$(`.nav-group[data-group="${g}"]`), sub=$(`.nav-sub[data-sub="${g}"]`);
   if(!btn||!sub)return;
@@ -2173,6 +2188,7 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='sim-ask-back') simAsk('¿SEGURO QUE QUIERE REGRESA AL MENÚ?',()=>{ currentSimSubject=null; currentView='estudiar'; renderWidgets(); },false);
   else if(act==='sim-ask-finish') simAsk('¿SEGURO QUE QUIERE TERMINA EL SIMULACRO DE EXAMEN?',()=>simGrade(false),true);
   else if(act==='sim-review') showSimReview();
+  else if(act==='rem-test'){ fireNotify('Mi Dashboard','Recordatorio de prueba ✓'); toast('Notificación enviada'); }
   else if(act==='opencode-toggle'){
     state.opencodePerms.enabled=!state.opencodePerms.enabled; save(); renderWidgets(); pushOpenCodePerms();
   }
@@ -2282,6 +2298,8 @@ $('#widgets').addEventListener('input', e=>{
   }
 });
 $('#widgets').addEventListener('change', async e=>{
+  if(e.target.id==='remTask'){ state.notify.taskReminder=e.target.checked; save(); return; }
+  if(e.target.id==='remDays'){ state.notify.examDays=+e.target.value; save(); renderWidgets(); return; }
   if(e.target.dataset?.opAction){ state.opencodePerms.actions[e.target.dataset.opAction]=e.target.checked; save(); pushOpenCodePerms(); return; }
   if(e.target.id==='lyricsLang'){ state.lyrics.targetLang=e.target.value; save(); translateLyrics(); return; }
   if(['xmasSnowOn','xmasSounds','xmasBlocks','xmasTreeOn','xmasPalette'].includes(e.target.id)){
@@ -2639,8 +2657,9 @@ function checkExamNotices(){
   [...EXAMS,...(state.examsExtra||[])].forEach(e=>{
     const t=new Date(e.date+'T'+e.time+':00').getTime();
     const diff=t-Date.now();
-    if(diff>0 && diff<=24*3600000 && !(state.examNotified||[]).includes(e.id)){
-      fireNotify('Examen mañana: '+e.subject, e.date+' '+e.time+' · ¡repasa con Estudiar!');
+    const days=Number(state.notify?.examDays)||1;
+    if(diff>0 && diff<=days*24*3600000 && !(state.examNotified||[]).includes(e.id)){
+      fireNotify('Examen en '+days+' día'+(days===1?'':'s')+': '+e.subject, e.date+' '+e.time+' · ¡repasa con Estudiar!');
       state.examNotified.push(e.id); save();
     }
   });
@@ -2851,6 +2870,7 @@ $('#addWidgetList').addEventListener('click', e=>{
   save(); closeAddWidget(); renderWidgets(); toast(WIDGETS[wid].title+' agregado como nuevo bloque');
 });
 document.addEventListener('click', e=>{
+  if(e.target.closest('#remTest')){ fireNotify('Mi Dashboard','Recordatorio de prueba ✓'); toast('Notificación enviada'); return; }
   const b=e.target.closest('[data-act]'); if(!b) return;
   if(b.dataset.act==='sync-clean'){
     if(!confirm('¿Borrar historial de notas y registros antiguos de sincronización?')) return;
