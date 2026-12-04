@@ -1392,6 +1392,29 @@ function simLetters(){
   const s=currentSimSubject?simGet(currentSimSubject):null;
   return SIM_LETTER_SETS[Math.abs((s&&s.variant)||0)%SIM_LETTER_SETS.length];
 }
+const THEORY_EXERCISES={
+ 'Física':[
+  {q:'Calcula el calor necesitario para elevar 2 kg de agua de 20 °C a 25 °C (c = 1000 J/kg°C).',steps:['1. ΔT = 25 − 20 = 5 °C','2. Q = m·c·ΔT = 2 × 1000 × 5','3. Q = 10000 J'],a:'10000 J'},
+  {q:'Convierte 30 °C a Fahrenheit.',steps:['1. °F = °C × 9/5 + 32','2. 30 × 9/5 = 54','3. 54 + 32 = 86 °F'],a:'86 °F'}],
+ 'Cálculo diferencial':[
+  {q:'Calcula la pendiente de la recta que pasa por (1,2) y (3,6).',steps:['1. m = (y₂−y₁)/(x₂−x₁)','2. m = (6−2)/(3−1) = 4/2','3. m = 2'],a:'2'},
+  {q:'Si f(x)=x², calcula f’(3).',steps:['1. f’(x) = 2x','2. f’(3) = 2×3','3. Resultado = 6'],a:'6'}],
+ 'Computación y sociedad':[
+  {q:'Clasifica: escanear un contrato y guardarlo en PDF.',steps:['1. Cambia el formato de papel a digital','2. No cambia el proceso de negocio','3. Es digitalización'],a:'Digitalización'},
+  {q:'Un sensor envía temperatura por internet: ¿qué concepto es?',steps:['1. Objeto físico con sensor','2. Conexión a internet','3. Internet de las Cosas (IoT)'],a:'IoT'}],
+ 'Fundamentos de programación':[
+  {q:'¿Qué imprime: x=5; y=x+3; print(y)?',steps:['1. x vale 5','2. y = 5 + 3 = 8','3. print(y) muestra 8'],a:'8'},
+  {q:'¿Qué imprime: lista=[1,2,3]; print(lista[1])?',steps:['1. Los índices empiezan en 0','2. lista[1] es el segundo elemento','3. Muestra 2'],a:'2'}],
+ 'Introducción al pensamiento crítico':[
+  {q:'“Todos lo dicen, entonces es verdad”. ¿Qué falacia es?',steps:['1. La verdad se apoya en popularidad','2. No se da evidencia','3. Apelación a la popularidad'],a:'Llamada a la popularidad'},
+  {q:'De “si llueve, el suelo se moja” y “está mojado”, concluir que llovió.',steps:['1. El suelo puede mojarse por otra causa','2. Se afirma el consecuente','3. Inferencia inválida'],a:'Afirmar el consecuente'}],
+ 'Ofimática 1':[
+  {q:'En Excel, A1=5 y B1=3. ¿Cuánto da =SUMA(A1:B1)?',steps:['1. SUMA suma el rango A1:B1','2. 5 + 3 = 8','3. Resultado 8'],a:'8'},
+  {q:'¿Cómo generar un índice automático en Word?',steps:['1. Aplicar estilos Título 1 y Título 2','2. Insertar referencia → índice','3. Word lo arma solo'],a:'Con estilos de título'}],
+ 'Lenguaje y comunicación':[
+  {q:'“Aunque llovía, salimos”. ¿Qué relación hay?',steps:['1. “Aunque” introduce una objeción','2. La acción se hace a pesar de ello','3. Relación concesiva'],a:'Concesiva'},
+  {q:'“Por lo tanto” en una oración indica:',steps:['1. Une una causa con su conclusión','2. introduce consecuencia','3. Relación causal'],a:'Causalidad'}]
+};
 /* ============ Widgets ============ */
 const WIDGETS = {
   resumen: { view:'inicio', title:'Resumen', icon:'chart', span:'md:col-span-12', render(){
@@ -1792,7 +1815,13 @@ const WIDGETS = {
         </div></details>`;
     }).join('');
     const nGraphs=Object.keys(THEORY_GRAPHS[sub]||{}).length;
-    return pills+`<div class="text-[11px] mb-3" style="color:var(--muted)">${THEORY[sub].length} temas de ${esc(sub)} · ${nGraphs} gráficos y ejemplos · toca un tema para desplegarlo</div>`+items;
+    return pills+`<div class="text-[11px] mb-3" style="color:var(--muted)">${THEORY[sub].length} temas de ${esc(sub)} · ${nGraphs} gráficos y ejemplos · toca un tema para desplegarlo</div>`+items+`<details class="rounded-xl mb-2" style="background:var(--accent-soft);border:1px solid var(--accent)">
+      <summary class="cursor-pointer px-4 py-3 text-sm font-bold" style="color:var(--accent)">✏️ Ejercicios resueltos paso a paso (${(THEORY_EXERCISES[sub]||[]).length})</summary>
+      <div class="px-4 pb-4 space-y-3">${(THEORY_EXERCISES[sub]||[]).map(ex=>`<div class="rounded-lg p-3" style="background:var(--panel2);border:1px solid var(--border)">
+        <div class="text-xs font-bold mb-2">${esc(ex.q)}</div>
+        ${ex.steps.map(st=>`<div class="text-[11px] py-0.5" style="color:var(--muted)">${esc(st)}</div>`).join('')}
+        <div class="text-[11px] font-bold mt-2" style="color:var(--wc)">Respuesta: ${esc(ex.a)}</div>
+      </div>`).join('')}</div></details>`;
   }},
   lyrics: { view:'lyrics', title:'Letras y traducción', icon:'note', span:'md:col-span-12', render(){
     const t=state.lastfm?.track, L=lyricsState;
