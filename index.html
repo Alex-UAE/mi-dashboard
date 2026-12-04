@@ -1457,31 +1457,82 @@ const VA_MOODS={
   orgulloso:{emoji:'🥳',label:'Orgulloso',color:'#ec4899'}
 };
 let vaState={mood:'feliz',reply:'¡Hola! Soy tu asistente. Pregúntame sobre tus exámenes, tareas o dime cómo te sientes. 😊',chat:[]}, vaDraft='';
-function vaRespond(text){
-  const t=String(text||'').toLowerCase();
-  let mood='feliz', reply='';
-  if(/hola|buenas|hi|hey/.test(t)){ mood='feliz'; reply='¡Hola, Alex! Listo para ayudarte. ¿Revisamos tus exámenes?'; }
-  else if(/chiste|broma|gracioso/.test(t)){ mood='alegre'; reply='¿Por qué el estudiante llevaba escalera? Para subir de nota... ¡sin atajos! 😄'; }
-  else if(/estres|ansios|nervi|preocup|triste|cansad/.test(t)){ mood=/cansad/.test(t)?'cansado':'preocupado'; reply='Respira hondo: un paso a la vez. Repasa 20 minutos y descansa 5. Tu calendario está bajo control. 💪'; }
-  else if(/examen|prueba|nota|simulacro/.test(t)){
-    mood='enfocado';
-    const soon=[...EXAMS,...(state.examsExtra||[])].map(e=>({...e,d:Math.ceil((new Date(e.date+'T'+e.time+':00').getTime()-Date.now())/86400000)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)[0];
-    reply=soon?`Tu próximo examen es ${soon.subject} en ${soon.d} día${soon.d===1?'':'s'}. Usa Estudiar y el simulacro 10 minutos al día. 🎯`:'No veo exámenes próximos. Aprovecha para repasar teoría. 🎯';
-  }
-  else if(/tarea|moodle|entrega/.test(t)){
-    mood='enfocado'; const p=(state.tasks||[]).filter(x=>taskStatus(x)!=='hecha');
-    reply=`Tienes ${p.length} tarea${p.length===1?'':'s'} pendiente${p.length===1?'':'s'}. Abre Tareas y ordena por fecha. ✅`;
-  }
-  else if(/consejo|tip|ayuda|estudiar/.test(t)){ mood='enfocado'; reply='Consejo: estudia con preguntas, no solo leyendo. Usa la regla 20-20-20 y repite el simulacro hasta que no fallen tus errores. 📘'; }
-  else if(/gracias|genial|perfecto|bien/.test(t)){ mood='orgulloso'; reply='¡Con gusto! Vamos paso a paso. Si quieres, dime «examen» y te resumo tu plan. 🥳'; }
-  else { mood='feliz'; reply='Puedo ayudarte con tus exámenes, tareas y ánimo. También puedo hablar de Python, Física o Cálculo. ¿Qué necesitas?'; }
-  return {mood,reply};
+function vaDate(s){
+  const t=String(s).toLowerCase(), iso=s.match(/\d{4}-\d{2}-\d{2}/);
+  if(iso) return iso[0];
+  const d=new Date();
+  if(/pasado mañana/.test(t)) d.setDate(d.getDate()+2);
+  else if(/mañana/.test(t)) d.setDate(d.getDate()+1);
+  return localISO(d);
 }
-function vaSend(text){
+function vaClean(s,patterns){ let x=String(s); patterns.forEach(p=>x=x.replace(p,'')); return x.replace(/^\s*(de|para|que|el|la|un|una|nueva)\s+/i,'').trim(); }
+function vaSummary(){
+  const pend=(state.tasks||[]).filter(t=>taskStatus(t)!=='hecha');
+  const soon=[...EXAMS,...(state.examsExtra||[])].map(e=>({...e,d:Math.ceil((new Date(e.date+'T'+(e.time||'08:00')+':00').getTime()-Date.now())/86400000)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)[0];
+  const att=(state.attendance||[]).filter(r=>r.date===localISO(new Date())).length;
+  return `📋 Resumen: ${pend.length} tareas pendientes, ${att} registros de asistencia hoy${soon?`, próximo examen ${soon.subject} en ${soon.d} día${soon.d===1?'':'s'}`:', sin exámenes próximos'}. Progreso Python: ${(state.python?.completed||[]).length}/${PY_TOTAL_PHASES} fases.`;
+}
+function vaRespond(text){
+  const orig=String(text||'').trim(), t=orig.toLowerCase();
+  if(/^(agrega|add|añade|crea)\s+(una\s+)?tarea|^tarea nueva/.test(t)){
+    let title=vaClean(orig,[/^(agrega|añade|crea|add)\s+/i,/^tarea(nueva)?\s+/i,/^(una|un)\s+/i]);
+    const date=vaDate(orig);
+    title=title.replace(/\s+(mañana|hoy|pasado mañana|\d{4}-\d{2}-\d{2})(\s+a las\s*\d{1,2}:\d{2})?/i,'').replace(/^(de|para)\s+/i,'').trim()||'Nueva tarea';
+    state.tasks.push({id:uid(),title,date,priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null,updatedAt:nowMs()});
+    touchField('tasks'); save();
+    return {mood:'orgulloso',reply:`Listo ✅ agregué «${title}» para ${date}.`};
+  }
+  if(/^(anota|apunta|guarda esto|nota:)/.test(t)){
+    const txt=vaClean(orig,[/^(anota|apunta|guarda esto|nota:)\s*/i]);
+    if(!txt) return {mood:'preocupado',reply:'Dime qué quieres que anote.'};
+    state.notes=(state.notes||'')+(state.notes&&!/^Mis notas/.test(state.notes)?'\n':'')+txt;
+    state.notesAt=Date.now(); touchField('notes'); save();
+    return {mood:'orgulloso',reply:`Anotado 📝: «${txt}»`};
+  }
+  if(/recuérdame|recordator|poner alarma/.test(t)){
+    const title=vaClean(orig,[/^(recuérdame|recordatorio|poner alarma)\s*/i]).replace(/\s+(mañana|hoy|pasado mañana|\d{4}-\d{2}-\d{2})(\s+a las\s*\d{1,2}:\d{2})?/i,'').trim()||'Recordatorio';
+    const date=vaDate(orig);
+    state.tasks.push({id:uid(),title:'⏰ '+title,date,priority:'alta',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null,updatedAt:nowMs()});
+    touchField('tasks'); save();
+    if(Notification.permission==='granted') fireNotify('Recordatorio creado',title+' · '+date);
+    return {mood:'enfocado',reply:`Te lo recuerdo el ${date} ⏰: «${title}»`};
+  }
+  if(/revisa|resume|estado|cómo voy|cuánto/.test(t)) return {mood:'enfocado',reply:vaSummary()};
+  if(/abre|muestra|ir a|vamos a/.test(t)){
+    const map=[[/tarea/,'tareas'],[/nota/,'notas'],[/horario|clase/,'horario'],[/examen/,'examenes'],[/estudi|simulacro/,'estudiar'],[/python/,'python'],[/música|spotify|letra/,'spotify'],[/perfil/,'perfil'],[/teoría/,'teoria'],[/asistencia/,'asistencia'],[/recordatorio/,'recordatorios']];
+    const hit=map.find(([re])=>re.test(t));
+    if(hit) return {mood:'feliz',reply:'Abriendo esa sección…',view:hit[1]};
+  }
+  if(/navideñ|christmas|decora/.test(t)){
+    state.christmas.enabled=!state.christmas.enabled; save(); applyXmas(true); renderAll();
+    return {mood:'alegre',reply:state.christmas.enabled?'🎄 Modo navideño activado':'Modo navideño desactivado'};
+  }
+  if(/hola|buenas|hi|hey/.test(t)) return {mood:'feliz',reply:'¡Hola, Alex! Puedo agregar tareas, anotar, recordarte cosas, revisar tu progreso y abrir secciones. ¿Qué hago?'};
+  if(/chiste|broma|gracioso/.test(t)) return {mood:'alegre',reply:'¿Por qué el estudiante llevaba escalera? Para subir de nota... ¡sin atajos! 😄'};
+  if(/estres|ansios|nervi|preocup|triste|cansad/.test(t)) return {mood:/cansad/.test(t)?'cansado':'preocupado',reply:'Respira hondo: un paso a la vez. Repasa 20 minutos y descansa 5. Tu calendario está bajo control. 💪'};
+  if(/examen|prueba|nota|simulacro/.test(t)){
+    const soon=[...EXAMS,...(state.examsExtra||[])].map(e=>({...e,d:Math.ceil((new Date(e.date+'T'+e.time+':00').getTime()-Date.now())/86400000)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)[0];
+    return {mood:'enfocado',reply:soon?`Tu próximo examen es ${soon.subject} en ${soon.d} día${soon.d===1?'':'s'}. Usa Estudiar y el simulacro 10 minutos al día. 🎯`:'No veo exámenes próximos. Aprovecha para repasar teoría. 🎯'};
+  }
+  if(/tarea|moodle|entrega/.test(t)){ const p=(state.tasks||[]).filter(x=>taskStatus(x)!=='hecha'); return {mood:'enfocado',reply:`Tienes ${p.length} tarea${p.length===1?'':'s'} pendiente${p.length===1?'':'s'}. Dime «revisa» y te doy el detalle. ✅`}; }
+  if(/consejo|tip|ayuda|estudiar/.test(t)) return {mood:'enfocado',reply:'Consejo: estudia con preguntas, no solo leyendo. Usa la regla 20-20-20 y repite el simulacro hasta que no fallen tus errores. 📘'};
+  if(/gracias|genial|perfecto|bien/.test(t)) return {mood:'orgulloso',reply:'¡Con gusto! Si quieres, dime «revisa» y te resumo tu día. 🥳'};
+  return {mood:'feliz',reply:'Puedo hacer varias cosas: agregar tareas, anotar, recordarte, revisar tu progreso, abrir secciones y responder preguntas con IA si configuras Gemini. ¿Cuál prefieres?',pending:!!state.ai.key};
+}
+async function vaSend(text){
   const q=String(text||'').trim(); if(!q) return;
   const r=vaRespond(q);
-  vaState.mood=r.mood; vaState.reply=r.reply; vaDraft='';
-  vaState.chat.push({who:'yo',text:q},{who:'ia',text:r.reply});
+  vaState.mood=r.mood; vaDraft='';
+  vaState.chat.push({who:'yo',text:q});
+  if(r.view) setTimeout(()=>setView(r.view),150);
+  if(r.pending){
+    vaState.reply='Consultando a Gemini…'; renderWidgets();
+    let ans='';
+    try{ ans=await aiGenerate(q); }catch(e){ ans='No pude conectar con Gemini: '+e.message; }
+    r.reply=ans;
+  }
+  vaState.reply=r.reply;
+  vaState.chat.push({who:'ia',text:r.reply});
   vaState.chat=vaState.chat.slice(-20);
   renderWidgets();
 }
@@ -2513,24 +2564,27 @@ $('#widgets').addEventListener('dragend', ()=>{
 });
 
 /* ============ IA ============ */
+async function aiGenerate(prompt){
+  const models=[state.ai.model,'gemini-3.1-flash-lite','gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash'].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  let last='';
+  for(const model of models){
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.ai.key)}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const data=await res.json();
+    if(res.ok) return data.candidates?.[0]?.content?.parts?.[0]?.text||'Sin respuesta';
+    last=data.error?.message||'Error en la API';
+    if(!/not found|404|deprecated|no longer available/i.test(last)) break;
+  }
+  throw new Error(last||'Modelo no disponible');
+}
+
 $('#widgets').addEventListener('click', async e=>{
   if(!e.target.closest('#aiSend')) return;
   const btn=e.target.closest('#aiSend'), prompt=$('#aiPrompt').value.trim(), out=$('#aiResponse');
   if(!prompt) return;
   btn.disabled=true; btn.textContent='Pensando...'; out.classList.remove('hidden'); out.textContent='Consultando…'; aiReply='';
-  const models=[state.ai.model,'gemini-3.1-flash-lite','gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash'].filter((m,i,a)=>m&&a.indexOf(m)===i);
-  try{
-    let last='';
-    for(const model of models){
-      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.ai.key)}`,{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-      const data=await res.json();
-      if(res.ok){ aiReply=data.candidates?.[0]?.content?.parts?.[0]?.text||'Sin respuesta'; out.textContent=aiReply; return; }
-      last=data.error?.message||'Error en la API';
-      if(!/not found|404|deprecated|no longer available/i.test(last)) break;
-    }
-    throw new Error(last||'Modelo no disponible');
-  }catch(ex){ aiReply='No se pudo conectar: '+ex.message; out.textContent=aiReply; }
+  try{ aiReply=await aiGenerate(prompt); out.textContent=aiReply; }
+  catch(ex){ aiReply='No se pudo conectar: '+ex.message; out.textContent=aiReply; }
   finally{ btn.disabled=false; btn.innerHTML=icon('send','h-4 w-4')+' Preguntar'; }
 });
 
