@@ -2216,9 +2216,9 @@ $('#widgets').addEventListener('click', e=>{
     const r=(state.attendance||[]).find(x=>x.id===btn.dataset.id);
     if(r){ r.status=btn.dataset.status; r.updatedAt=nowMs(); touchField('attendance'); save(); renderWidgets(); toast('Asistencia actualizada'); }
   }
-  else if(act==='del-att'){ state.attendance=(state.attendance||[]).filter(r=>r.id!==btn.dataset.id); save(); renderWidgets(); }
-  else if(act==='frase-next'){ state.quote=(Number(state.quote)||0)+1; save(); renderWidgets(); }
-  else if(act==='target-clear'){ state.targetDate=''; save(); renderWidgets(); }
+  else if(act==='del-att'){ tombstone('attendance',btn.dataset.id); state.attendance=(state.attendance||[]).filter(r=>r.id!==btn.dataset.id); touchField('attendance'); save(); renderWidgets(); }
+  else if(act==='frase-next'){ state.quote=(Number(state.quote)||0)+1; touchField('quote'); save(); renderWidgets(); }
+  else if(act==='target-clear'){ state.targetDate=''; touchField('targetDate'); save(); renderWidgets(); }
   else if(act==='lf-save'){ saveLastFm(); }
   else if(act==='lf-disconnect'){ state.lastfm={user:state.lastfm.user,key:state.lastfm.key,track:null}; save(); renderWidgets(); toast('Desconectado'); }
   else if(act==='sp-connect'){ connectSpotify(); }
