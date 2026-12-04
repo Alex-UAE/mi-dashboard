@@ -595,6 +595,7 @@ function defaults(){
     editMode: false,
     notify: { enabled:false, notified:[], examDays:1, taskReminder:true },
     christmas: { enabled:false, snow:true, sounds:true, palette:'classic', blocks:true, tree:true },
+    opencodeConsole: { last:'', at:0 },
     opencodePerms: { enabled:false, actions:{shell:false,edit:true,write:true,patch:true,webfetch:true,websearch:true,execute:false,question:false}, updatedAt:0 }
   };
 }
@@ -1869,6 +1870,12 @@ const WIDGETS = {
         <span class="text-[10px]" style="color:var(--muted)">Último envío: ${p.updatedAt?new Date(p.updatedAt).toLocaleString('es-EC'):'nunca'}</span>
         <button class="btn btn-ghost btn-sm" data-act="opencode-apply">${icon('upload','h-3 w-3')} Enviar a la PC</button>
       </div>
+      <div class="mt-4 pt-3 border-t" style="border-color:var(--border)">
+        <div class="text-xs font-bold mb-2">Consola remota</div>
+        <textarea id="ocCmd" class="input" rows="2" placeholder="Escribe una orden para OpenCode (ej. revisa el estado del dashboard)"></textarea>
+        <button class="btn btn-sm mt-2 w-full" data-act="oc-send">${icon('send','h-4 w-4')} Enviar orden a la PC</button>
+        ${state.opencodeConsole?.last?`<div class="mt-3 rounded-lg p-3 text-[11px] whitespace-pre-wrap" style="background:var(--panel);border:1px solid var(--border)"><b style="color:var(--wc)">Última respuesta:</b>\n${esc(state.opencodeConsole.last)}</div>`:''}
+      </div>
       <p class="text-[10px] mt-3" style="color:var(--muted)">Activa solo lo necesario: permitir comandos o Code Mode da control total de la PC. Los cambios se envían a Firebase y el monitor local los aplica.</p>
     </div>`;
   }},
@@ -2279,6 +2286,7 @@ $('#widgets').addEventListener('click', e=>{
     state.opencodePerms.enabled=!state.opencodePerms.enabled; save(); renderWidgets(); pushOpenCodePerms();
   }
   else if(act==='opencode-apply') pushOpenCodePerms(true);
+  else if(act==='oc-send') sendOpenCodeCommand();
   else if(act==='notes-history'){ showNoteHistory=!showNoteHistory; renderWidgets(); }
   else if(act==='notes-hist-restore'){
     const hist=(state.noteHistory||[]).slice().reverse(), h=hist[+btn.dataset.i];
@@ -3287,6 +3295,24 @@ async function fbPush(){
     save(); updateFbStatus('✓ Subido '+new Date().toLocaleString('es-EC')); toast('Respaldo subido');
   } finally{ syncing=false; }
 }
+function sendOpenCodeCommand(){
+  const el=$('#ocCmd'), text=(el?.value||'').trim();
+  if(!text){ toast('Escribe una orden'); return; }
+  if(!state.opencodePerms?.enabled){ toast('Activa el modo ausente primero'); return; }
+  const cmd={id:uid(),text,at:Date.now(),device:DEVICE_ID};
+  fetch(`${FIREBASE_URL}/opencodeCommand.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)})
+    .then(()=>{ toast('Orden enviada a la PC'); if(el)el.value=''; })
+    .catch(()=>toast('No se pudo enviar la orden'));
+}
+async function fetchOpenCodeResult(){
+  try{
+    const r=await fetch(`${FIREBASE_URL}/opencodeCommandResult.json?v=${Date.now()}`,{cache:'no-store'});
+    if(!r.ok)return; const d=await r.json();
+    if(!d||Number(d.at||0)<=Number(state.opencodeConsole?.at||0))return;
+    state.opencodeConsole={last:String(d.text||''),at:Number(d.at)};
+    save(); if(appReady&&currentView==='opencodeperm') renderWidgets();
+  }catch(e){}
+}
 function pushSyncEvent(){
   clearTimeout(pushSyncEvent._t);
   pushSyncEvent._t=setTimeout(async()=>{
@@ -3417,7 +3443,7 @@ function enterApp(){
   setTimeout(autoAttendance,5000); setInterval(autoAttendance,300000);
   setTimeout(checkExamNotices,8000); setInterval(checkExamNotices,600000);
   setInterval(fetchNowPlaying,10000); setTimeout(fetchNowPlaying,1500);
-  setInterval(fetchLastFm,30000); setTimeout(fetchLastFm,2000);
+  setInterval(fetchOpenCodeResult,5000); setInterval(fetchLastFm,30000); setTimeout(fetchLastFm,2000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden)onNet(); }); window.addEventListener('focus',onNet);
   // Mostrar el menú de inmediato: al recargar por una actualización no debe aparecer el login
   appReady = true;
