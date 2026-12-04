@@ -567,6 +567,7 @@ function defaults(){
     theme: { color:'#ef4444' },
     tasks: [ {id:uid(),title:'Revisar avisos en Moodle',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null}, {id:uid(),title:'Practicar Python 30 min',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null} ],
     notes: 'Mis notas rápidas...', notesAt: 0, noteHistory: [],
+    fieldTimes: {}, tombstones: {},
     shortcuts: [ {id:uid(),name:'Moodle UAE',url:'https://uaevirtual.uagraria.edu.ec/my/'} ],
     widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario','recordatorios'],
     hiddenWidgets: [],
@@ -3045,14 +3046,19 @@ function updateFbStatus(msg, isError){
   const el=$('#fbStatus'); if(el){ el.textContent=msg; el.style.color=isError?'#ef4444':'var(--muted)'; }
   updateFbDiag();
 }
-function mergeByKey(local,remote,keyFn){
-  const out=Array.isArray(local)?[...local]:[];
-  const keys=new Set(out.map(keyFn));
-  (Array.isArray(remote)?remote:[]).forEach(r=>{
-    const k=keyFn(r);
-    if(!keys.has(k)){ out.push(r); keys.add(k); }
+const nowMs=()=>Date.now();
+function touchField(name){ state.fieldTimes=state.fieldTimes||{}; state.fieldTimes[name]=nowMs(); }
+function tombstone(kind,id){ if(!id)return; state.tombstones=state.tombstones||{}; state.tombstones[kind]=state.tombstones[kind]||{}; state.tombstones[kind][id]=nowMs(); }
+function isDeleted(kind,id){ const t=Number(state.tombstones?.[kind]?.[id])||0; return !!t && nowMs()-t < 60*24*3600000; }
+function mergeByKey(local,remote,keyFn,kind){
+  const map=new Map();
+  [...(Array.isArray(local)?local:[]),...(Array.isArray(remote)?remote:[])].forEach(r=>{
+    const k=keyFn(r); if(!k) return;
+    if(kind&&r.id&&isDeleted(kind,r.id)) return;
+    const prev=map.get(k);
+    if(!prev||(Number(r.updatedAt)||0)>=(Number(prev.updatedAt)||0)) map.set(k,r);
   });
-  return out;
+  return [...map.values()];
 }
 function autoAttendance(){
   const now=new Date(), iso=localISO(now), wd=now.getDay();
@@ -3071,13 +3077,15 @@ function autoAttendance(){
   toast('Asistencia registrada: '+subject+' · '+slots[idx]);
 }
 function mergeAttendance(local,remote){
-  const out=Array.isArray(local)?[...local]:[];
-  const keys=new Set(out.map(r=>(r.date||'')+'|'+(r.subject||'')));
-  (Array.isArray(remote)?remote:[]).forEach(r=>{
+  const map=new Map();
+  [...(Array.isArray(local)?local:[]),...(Array.isArray(remote)?remote:[])].forEach(r=>{
     const k=(r.date||'')+'|'+(r.subject||'');
-    if(!keys.has(k)){ out.push(r); keys.add(k); }
+    if(!k||k==='|') return;
+    if(r.id&&isDeleted('attendance',r.id)) return;
+    const prev=map.get(k);
+    if(!prev||(Number(r.updatedAt)||0)>=(Number(prev.updatedAt)||0)) map.set(k,r);
   });
-  return out.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.subject||'').localeCompare(b.subject||''));
+  return [...map.values()].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.subject||'').localeCompare(b.subject||''));
 }
 function serializable(){ const { github, ...clean } = state; return clean; }
 function pushOpenCodePerms(manual){
@@ -3113,6 +3121,13 @@ function mergeNotes(local,remote){
   if(l.notesAt>r.notesAt) return l;
   if(empty(l.notes)&&!empty(r.notes)) return r;
   return l;
+}
+function mergeField(key,localVal,remoteVal,mergeFn){
+  if(mergeFn) return mergeFn(localVal,remoteVal);
+  const lt=Number(state.fieldTimes?.[key])||0, rt=Number(data.fieldTimes?.[key])||0;
+  if(lt>rt) return localVal;
+  if(rt>lt) return remoteVal;
+  return localVal;
 }
 function applyImported(data){
   const d=defaults();
