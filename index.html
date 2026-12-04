@@ -2970,6 +2970,7 @@ $('#addWidgetList').addEventListener('click', e=>{
 });
 document.addEventListener('click', e=>{
   if(e.target.closest('#remTest')){ fireNotify('Mi Dashboard','Recordatorio de prueba ✓'); toast('Notificación enviada'); return; }
+  if(e.target.closest('#remPush')){ enablePush(); return; }
   const b=e.target.closest('[data-act]'); if(!b) return;
   if(b.dataset.act==='sync-clean'){
     if(!confirm('¿Borrar historial de notas y registros antiguos de sincronización?')) return;
