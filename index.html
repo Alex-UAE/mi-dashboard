@@ -1218,6 +1218,24 @@ function buildSim(sub,variant){
 }
 const SIM_BANK={};
 Object.keys(STUDY_BANK).forEach(sub=>SIM_BANK[sub]=buildSim(sub,0));
+/* ============ Recursos de Python ============ */
+const PY_RESOURCES={
+ theory:[
+  ['Variables y tipos','x = 5 (int) · y = 3.14 (float) · n = "hola" (str) · ok = True (bool). Python infiere el tipo.'],
+  ['Condicionales','if condición: ... elif: ... else: ... La indentación define el bloque.'],
+  ['Bucles','for i in range(3): recorre 0,1,2. while condición: repite mientras sea verdadera.'],
+  ['Listas','lista = [1,2,3]; lista[0] es 1; append() agrega; len() cuenta.'],
+  ['Funciones','def nombre(par): ... return valor. Permite reutilizar código.'],
+  ['Errores','int("5") convierte a entero; sin convertir, "5"+1 da TypeError.']
+ ],
+ links:[
+  ['Video: Python desde cero','https://www.youtube.com/results?search_query=python+desde+cero+tutorial+completo+principiantes'],
+  ['Video: condicionales y bucles','https://www.youtube.com/results?search_query=python+condicionales+if+else+bucles+for+while+explicacion'],
+  ['Video: listas y funciones','https://www.youtube.com/results?search_query=python+listas+y+funciones+explicacion+principiantes'],
+  ['Práctica: Python.org','https://www.python.org/es/'],
+  ['Referencia: W3Schools Python','https://www.w3schools.com/python/']
+ ]
+};
 /* ============ Teoría por materia ============ */
 const THEORY={
  'Física':[
@@ -1725,6 +1743,12 @@ const WIDGETS = {
       ${p.session?`<button data-act="py-resume" class="btn btn-ghost btn-sm w-full mb-4">Continuar donde lo dejé · grupo ${(p.session.batch||0)+1}</button>`:''}
       <div class="text-[11px] mb-3" style="color:${daily>=2?'#ef4444':'var(--muted)'}">Fases de hoy: ${daily}/2 · avanza fase por fase. Al terminar una se abre la siguiente y la anterior se bloquea 24 h.</div>
       ${unitHTML}
+      <details class="rounded-xl mb-4" style="background:var(--panel2);border:1px solid var(--border)">
+        <summary class="cursor-pointer px-4 py-3 text-sm font-bold" style="color:var(--accent)">📘 Teoría rápida de Python</summary>
+        <div class="px-4 pb-4 space-y-2">${PY_RESOURCES.theory.map(([t,b])=>`<div class="text-[11px]"><b style="color:var(--wc)">${esc(t)}:</b> <span style="color:var(--muted)">${esc(b)}</span></div>`).join('')}</div></details>
+      <details class="rounded-xl" style="background:var(--panel2);border:1px solid var(--border)">
+        <summary class="cursor-pointer px-4 py-3 text-sm font-bold" style="color:var(--accent)">🎬 Videos y enlaces para aprender</summary>
+        <div class="px-4 pb-4 flex flex-wrap gap-2">${PY_RESOURCES.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="chip" style="text-decoration:none">${esc(t)} ↗</a>`).join('')}</div></details>
     </div>`;
   }},
   racha: { view:'python', title:'Mi racha', icon:'bell', span:'md:col-span-12', render(){
