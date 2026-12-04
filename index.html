@@ -3224,7 +3224,8 @@ async function fbPull(silent){
   if(silent&&remote.sync?.syncedAt&&state.sync.syncedAt&&new Date(remote.sync.syncedAt)<=new Date(state.sync.syncedAt)){
     const localEmpty=!state.notes||state.notes==='Mis notas rápidas...';
     const remoteHas=!!remote.notes&&remote.notes!=='Mis notas rápidas...';
-    if(!(localEmpty&&remoteHas)) return;
+    const newerField=Object.entries(remote.fieldTimes||{}).some(([k,v])=>Number(v)>Number(state.fieldTimes?.[k]||0));
+    if(!(localEmpty&&remoteHas) && !newerField) return;
   }
   syncing=true;
   try{ applyImported(remote); state.sync.lastSync=new Date().toISOString(); save(); }
