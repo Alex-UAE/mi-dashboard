@@ -3185,6 +3185,7 @@ async function fbPush(){
         state.shortcuts=mergeByKey(state.shortcuts,rem.shortcuts,s=>(s.url||'')+'|'+(s.name||''),'shortcuts');
         state.tasks=normalizeTasks(mergeByKey(state.tasks,rem.tasks,r=>r.id,'tasks'));
         state.tombstones=mergeTombstones(state.tombstones,rem.tombstones);
+        state.fieldTimes={...(state.fieldTimes||{}),...(rem.fieldTimes||{})};
         const nm=mergeNotes(state,rem); state.notes=nm.notes; state.notesAt=nm.notesAt;
         state.noteHistory=mergeNoteHistory(state.noteHistory,rem.noteHistory);
       }
