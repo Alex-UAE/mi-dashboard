@@ -3003,15 +3003,18 @@ function mergeByKey(local,remote,keyFn){
 function autoAttendance(){
   const now=new Date(), iso=localISO(now), wd=now.getDay();
   if(wd===0||wd===6||EC_HOLIDAYS.includes(iso)) return;
-  const subjects=[...new Set((SCHEDULE.days[wd-1]?.classes||[]).map(c=>c.s).filter(s=>s&&s!=='Libre'))];
+  const mins=x=>{ const [a,b]=String(x).split(':').map(Number); return (a||0)*60+(b||0); };
+  const nowM=now.getHours()*60+now.getMinutes();
+  const slots=SCHEDULE.slots||[];
+  const idx=slots.findIndex(s=>{ const m=mins(s); return nowM>=m && nowM<m+10; });
+  if(idx<0) return;
+  const subject=(SCHEDULE.days[wd-1]?.classes||[])[idx]?.s;
+  if(!subject||subject==='Libre') return;
   state.attendance=state.attendance||[];
-  let added=false;
-  subjects.forEach(s=>{
-    if(!state.attendance.some(r=>r.date===iso&&r.subject===s)){
-      state.attendance.push({id:uid(),subject:s,date:iso,status:'presente'}); added=true;
-    }
-  });
-  if(added){ save(); if(appReady&&currentView==='asistencia') renderWidgets(); toast('Asistencia registrada según el horario'); }
+  if(state.attendance.some(r=>r.date===iso&&r.subject===subject)) return;
+  state.attendance.push({id:uid(),subject,date:iso,time:slots[idx],status:'presente'});
+  save(); if(appReady&&currentView==='asistencia') renderWidgets();
+  toast('Asistencia registrada: '+subject+' · '+slots[idx]);
 }
 function mergeAttendance(local,remote){
   const out=Array.isArray(local)?[...local]:[];
