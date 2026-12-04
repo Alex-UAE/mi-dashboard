@@ -1749,6 +1749,22 @@ const WIDGETS = {
       </div>
     </div>`;
   }},
+  opencodeperm: { view:'opencodeperm', title:'OpenCode · Permisos remotos', icon:'settings', span:'md:col-span-12', render(){
+    const p=state.opencodePerms||{}, acts=p.actions||{};
+    const items=[['shell','Comandos'],['edit','Editar'],['write','Crear'],['patch','Parches'],['webfetch','Web'],['websearch','Búsquedas'],['execute','Code Mode'],['question','Preguntas']];
+    return `<div class="rounded-2xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><div class="text-sm font-bold">Modo ausente</div><p class="text-[11px] mt-1" style="color:var(--muted)">Aprueba permisos desde el celular sin estar en la PC. La PC aplica los cambios en segundos.</p></div>
+        <button class="btn btn-sm" data-act="opencode-toggle">${p.enabled?'Desactivar':'Activar'}</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">${items.map(([k,l])=>`<label class="flex items-center gap-2 rounded-lg px-2 py-2 cursor-pointer" style="background:var(--panel);border:1px solid var(--border)"><input type="checkbox" data-op-action="${k}" ${acts[k]?'checked':''} class="accent-current"><span class="text-[11px]">${l}</span></label>`).join('')}</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t" style="border-color:var(--border)">
+        <span class="text-[10px]" style="color:var(--muted)">Último envío: ${p.updatedAt?new Date(p.updatedAt).toLocaleString('es-EC'):'nunca'}</span>
+        <button class="btn btn-ghost btn-sm" data-act="opencode-apply">${icon('upload','h-3 w-3')} Enviar a la PC</button>
+      </div>
+      <p class="text-[10px] mt-3" style="color:var(--muted)">Activa solo lo necesario: permitir comandos o Code Mode da control total de la PC. Los cambios se envían a Firebase y el monitor local los aplica.</p>
+    </div>`;
+  }},
   teoria: { view:'teoria', title:'Teoría por materia', icon:'note', span:'md:col-span-12', render(){
     const subs=Object.keys(THEORY);
     if(!currentTheorySubject||!THEORY[currentTheorySubject]) currentTheorySubject=subs[0];
