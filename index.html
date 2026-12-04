@@ -2122,7 +2122,7 @@ const WIDGETS = {
   }},
   ia: { view:'ia', title:'Asistente virtual', icon:'sparkles', span:'md:col-span-12', render(){
     const v=vaState, mood=VA_MOODS[v.mood]||VA_MOODS.feliz;
-    const quick=['Hola','¿Cómo va mi examen?','Dame un consejo','Cuéntame un chiste','Estoy estresado'];
+    const quick=['Hola','Revisa todo','Agrega tarea Estudiar Física mañana','Anota pedir el PDF del proyecto','Recuérdame examen el 2026-12-07','Dame un consejo','Cuéntame un chiste','Estoy estresado'];
     return `<div class="rounded-2xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
       <div class="flex flex-col sm:flex-row items-center gap-5">
         <div class="va-orb" style="border-color:${mood.color}">${mood.emoji}</div>
