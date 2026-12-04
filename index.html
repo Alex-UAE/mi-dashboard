@@ -3413,7 +3413,7 @@ function armAutoReload(){
     const last=+(sessionStorage.getItem('uae_autoreload_at')||0);
     if(Date.now()-last<120000)return;
     try{ sessionStorage.setItem('uae_autoreload_at',String(Date.now())); }catch(e){}
-    try{ if(window.caches) await caches.delete('dashboard-shell-v3'); }catch(e){}
+    try{ if(window.caches) await caches.delete('dashboard-shell-v4'); }catch(e){}
     location.reload();
   },6000);
 }
