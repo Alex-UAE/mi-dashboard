@@ -2459,6 +2459,17 @@ async function fetchLastFm(){
       if(track.name && old.name!==track.name) fetchLyrics(true);
     }
     renderPlayerBar();
+    if(track.name && !track.duration) fetchTrackDuration(track);
+  }catch(e){}
+}
+async function fetchTrackDuration(track){
+  const l=state.lastfm; if(!l?.key||!track?.name)return;
+  try{
+    const url=`https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${encodeURIComponent(l.key)}&artist=${encodeURIComponent(track.artist||'')}&track=${encodeURIComponent(track.name)}&autocorrect=1&format=json`;
+    const r=await fetch(url); if(!r.ok)return;
+    const d=await r.json(), ms=Number(d.track?.duration)||0;
+    const cur=state.lastfm?.track;
+    if(ms>0 && cur?.name===track.name){ cur.duration=ms; renderPlayerBar(); }
   }catch(e){}
 }
 /* ============ Letras con detección de idioma y traducción ============ */
