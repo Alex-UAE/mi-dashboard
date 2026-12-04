@@ -463,7 +463,7 @@ const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
 const PASSWORD_HASH = '028e50f3e67bbd8cd6e4e1663dcac080c9e38251271c44a5a140d557ad6d41bb';
 const PRESETS = [{name:'Rojo',color:'#ef4444'},{name:'Blanco',color:'#e5e5e5'},{name:'Azul',color:'#3b82f6'},{name:'Verde',color:'#22c55e'},{name:'Violeta',color:'#a855f7'},{name:'Ámbar',color:'#f59e0b'}];
-const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso'];
+const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario'];
 
 const ICONS = {
   home:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10.5Z"/>',
@@ -563,7 +563,7 @@ function defaults(){
     tasks: [ {id:uid(),title:'Revisar avisos en Moodle',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null}, {id:uid(),title:'Practicar Python 30 min',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null} ],
     notes: 'Mis notas rápidas...', notesAt: 0, noteHistory: [],
     shortcuts: [ {id:uid(),name:'Moodle UAE',url:'https://uaevirtual.uagraria.edu.ec/my/'} ],
-    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso'],
+    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso','examhorario'],
     hiddenWidgets: [],
     placements: {},
     extraWidgets: [],
@@ -1844,6 +1844,21 @@ const WIDGETS = {
         <select class="input" name="status"><option value="presente">Presente</option><option value="tarde">Tarde</option><option value="ausente">Ausente</option></select>
         <button class="btn btn-sm sm:col-span-3" type="submit">${icon('plus','h-4 w-4')} Registrar asistencia</button></form>
       <div class="mt-4"><div class="text-[11px] mb-1" style="color:var(--muted)">Registros (${rows.length}) · toca P, T o A para corregir</div><div class="max-h-72 overflow-y-auto pr-1">${recent||'<div class="text-xs" style="color:var(--muted)">Sin registros</div>'}</div></div>`;
+  }},
+  examhorario: { view:'examhorario', title:'Horario de exámenes', icon:'clock', span:'md:col-span-12', render(){
+    const all=[...EXAMS,...(state.examsExtra||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    const fmt=d=>{ try{ return new Intl.DateTimeFormat('es-EC',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d+'T12:00:00')); }catch(e){ return d; } };
+    const days={};
+    all.forEach(e=>{ (days[e.date]=days[e.date]||[]).push(e); });
+    return `<div class="text-xs mb-4" style="color:var(--muted)">Periodo 2026-2027 · C2 · horario tomado de «Horario EXAMEN 1SB»</div>
+      <div class="space-y-3">${Object.keys(days).map(d=>`<div class="rounded-xl overflow-hidden" style="border:1px solid var(--border)">
+        <div class="px-4 py-2 text-xs font-bold" style="background:var(--accent-soft);color:var(--wc)">${esc(fmt(d))}</div>
+        <div class="divide-y" style="border-color:var(--border)">${days[d].map(e=>`<div class="flex flex-wrap items-center gap-3 px-4 py-3" style="background:var(--panel2)">
+          <div class="text-lg font-extrabold tabular-nums" style="color:var(--wc)">${esc(e.time)}</div>
+          <div class="min-w-0 flex-1"><div class="text-sm font-bold truncate">${esc(e.subject)}</div><div class="text-[10px] truncate" style="color:var(--muted)">${esc(e.teacher||'')}</div></div>
+          <div data-exam-countdown="${e.date}T${e.time}:00" class="text-[11px] font-bold tabular-nums" style="color:var(--wc)">—</div>
+        </div>`).join('')}</div>
+      </div>`).join('')}</div>`;
   }},
   examenes: { view:'examenes', title:'Exámenes · Cuenta regresiva', icon:'clock', span:'md:col-span-12', render(){
     const all=[...EXAMS,...(state.examsExtra||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
