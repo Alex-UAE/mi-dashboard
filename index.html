@@ -517,7 +517,9 @@ function bannerMarkup(){
   const p=state.profile||{}; if(!p.banner) return '';
   const u=esc(p.banner);
   return p.bannerType==='video'
-    ? `<video src="${u}" class="absolute inset-0 h-full w-full object-cover" autoplay muted loop playsinline></video>`
+    ? (p.bannerSound
+        ? `<video src="${u}" class="absolute inset-0 h-full w-full object-cover" controls loop playsinline></video>`
+        : `<video src="${u}" class="absolute inset-0 h-full w-full object-cover" autoplay muted loop playsinline></video>`)
     : `<img src="${u}" class="absolute inset-0 h-full w-full object-cover" alt="">`;
 }
 const localISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
