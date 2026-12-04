@@ -1,5 +1,19 @@
 /* Service worker: la app se abre sin conexión, pero siempre intenta traer la versión nueva */
-const CACHE = 'dashboard-shell-v3';
+const CACHE = 'dashboard-shell-v4';
+self.addEventListener('push', e => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (_) { data = { body: e.data ? e.data.text() : '' }; }
+  const title = data.title || 'Mi Dashboard';
+  const options = { body: data.body || 'Tienes un recordatorio', icon: './icon-192.png', badge: './icon-192.png', tag: data.tag || 'dashboard', data: { url: data.url || './' } };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) return c.focus();
+    return clients.openWindow(e.notification.data?.url || './');
+  }));
+});
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.svg','./callback.html'])).catch(()=>{}));
