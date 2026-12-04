@@ -3297,6 +3297,23 @@ async function fbPush(){
     save(); updateFbStatus('✓ Subido '+new Date().toLocaleString('es-EC')); toast('Respaldo subido');
   } finally{ syncing=false; }
 }
+function urlB64ToUint8Array(b64){
+  const p=b64.replace(/-/g,'+').replace(/_/g,'/'), pad=p.length%4? '='.repeat(4-p.length%4):'';
+  const raw=atob(p+pad), out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function enablePush(){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){ toast('Este navegador no admite push'); return; }
+    const perm=await Notification.requestPermission(); if(perm!=='granted'){ toast('Permiso denegado'); return; }
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(VAPID_PUBLIC)});
+    await fetch(`${FIREBASE_URL}/pushSubscriptions/${DEVICE_ID}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),at:Date.now(),device:DEVICE_ID})});
+    toast('Avisos con app cerrada activados ✓');
+  }catch(e){ toast('No se pudo activar push: '+e.message); }
+}
 function sendOpenCodeCommand(){
   const el=$('#ocCmd'), text=(el?.value||'').trim();
   if(!text){ toast('Escribe una orden'); return; }
