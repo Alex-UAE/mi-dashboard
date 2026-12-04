@@ -406,6 +406,7 @@
           <button class="btn btn-ghost btn-sm" id="fbPush"><span data-icon="upload"></span> Subir datos</button>
           <button class="btn btn-ghost btn-sm" id="fbPull"><span data-icon="download"></span> Descargar datos</button>
           <button class="btn btn-ghost btn-sm" id="fbOpen"><span data-icon="link"></span> Ver base</button>
+           <button class="btn btn-ghost btn-sm" id="fbClean" data-act="sync-clean">${icon('trash','h-3 w-3')} Limpiar registros antiguos</button>
         </div>
         <label class="flex items-start gap-2 text-xs mb-3 cursor-pointer" style="color:var(--muted)"><input type="checkbox" id="fbAuto" class="mt-0.5"> Sincronización automática (sube tus cambios cada vez que editas)</label>
         <label class="flex items-start gap-2 text-xs mb-3 cursor-pointer" style="color:var(--muted)"><input type="checkbox" id="fbPullLogin" class="mt-0.5"> Descargar lo último al iniciar sesión</label>
@@ -624,13 +625,14 @@ function loadState(){
   } catch(e){ return d; }
 }
 let state = loadState();
+const DEVICE_ID=(()=>{ try{ let id=sessionStorage.getItem('uae_device'); if(!id){ id=uid(); sessionStorage.setItem('uae_device',id); } return id; }catch(e){ return uid(); } })();
 let syncing = false, localDirty = false, pendingPush = false, appReady = false;
 function save(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   catch(e){ toast('No se pudo guardar'); }
   const s = state.sync || {};
   if (s.autoSync && !syncing){
-    localDirty = true;
+    localDirty = true; pushSyncEvent();
     if (!canUseNetwork()){ pendingPush = true; return; }
     clearTimeout(save._t);
     save._t = setTimeout(async function attempt(n){
@@ -3098,6 +3100,14 @@ async function fbPush(){
     save(); updateFbStatus('✓ Subido '+new Date().toLocaleString('es-EC')); toast('Respaldo subido');
   } finally{ syncing=false; }
 }
+function pushSyncEvent(){
+  clearTimeout(pushSyncEvent._t);
+  pushSyncEvent._t=setTimeout(async()=>{
+    try{
+      await fetch(`${FIREBASE_URL}/syncEvent.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:Date.now(),version:APP_VERSION,device:DEVICE_ID})});
+    }catch(e){}
+  },1200);
+}
 async function fbPull(silent){
   if(silent&&localDirty) return;
   if(silent&&!$('#settingsModal').classList.contains('hidden')) return;
@@ -3106,6 +3116,15 @@ async function fbPull(silent){
   if(!res.ok) throw new Error('HTTP '+res.status);
   const remote=await res.json();
   if(!remote||typeof remote!=='object'||!Array.isArray(remote.tasks)) return;
+  const ev=remote.syncEvent;
+  if(ev && ev.device && ev.device!==DEVICE_ID && Number(ev.at||0)>Number(state.lastSyncEvent||0)){
+    state.lastSyncEvent=Number(ev.at);
+    if(Notification.permission==='granted') fireNotify('Mi Dashboard · Sincronización','Hay cambios guardados desde otro dispositivo.');
+    if(ev.version && ev.version!==APP_VERSION && appReady){
+      $('#updateText').textContent='Otro dispositivo usa '+ev.version+'. Actualizando…';
+      $('#updateBanner').classList.remove('hidden'); armAutoReload();
+    }
+  }
   if(silent&&remote.sync?.syncedAt&&state.sync.syncedAt&&new Date(remote.sync.syncedAt)<=new Date(state.sync.syncedAt)){
     const localEmpty=!state.notes||state.notes==='Mis notas rápidas...';
     const remoteHas=!!remote.notes&&remote.notes!=='Mis notas rápidas...';
