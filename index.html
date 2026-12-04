@@ -2214,6 +2214,7 @@ $('#widgets').addEventListener('input', e=>{
   }
 });
 $('#widgets').addEventListener('change', async e=>{
+  if(e.target.dataset?.opAction){ state.opencodePerms.actions[e.target.dataset.opAction]=e.target.checked; save(); pushOpenCodePerms(); return; }
   if(e.target.id==='lyricsLang'){ state.lyrics.targetLang=e.target.value; save(); translateLyrics(); return; }
   if(['xmasSnowOn','xmasSounds','xmasBlocks','xmasTreeOn','xmasPalette'].includes(e.target.id)){
     const c=state.christmas;
