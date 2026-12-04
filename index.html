@@ -3252,7 +3252,7 @@ function pushOpenCodePerms(manual){
   pushOpenCodePerms._t=setTimeout(async()=>{
     const p=state.opencodePerms||{}; p.updatedAt=Date.now(); save();
     try{
-      const r=await fetch(`${FIREBASE_URL}/opencodePermissions.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!!p.enabled,actions:p.actions||{},updatedAt:p.updatedAt,device:(navigator.userAgent||'').slice(0,60)})});
+      const r=await fetch(`${FIREBASE_URL}/opencodePermissions.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!!p.enabled,shellSafe:!!p.shellSafe,actions:p.actions||{},updatedAt:p.updatedAt,device:(navigator.userAgent||'').slice(0,60)})});
       if(!r.ok) throw new Error('HTTP '+r.status);
       if(manual){ toast('Permisos enviados a la PC'); renderWidgets(); }
     }catch(e){ if(manual) toast('No se pudo enviar a la PC'); }
