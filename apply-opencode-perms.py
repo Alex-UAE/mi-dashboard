@@ -34,10 +34,17 @@ except Exception:
 if remote.get("enabled"):
     actions = remote.get("actions") or {}
     rules = []
+    safe_shell = bool(remote.get("shellSafe"))
     for action, allowed in actions.items():
-        if allowed:
+        if not allowed:
+            continue
+        if action == "shell" and safe_shell:
+            for cmd in ("git status *", "git diff *", "ls *", "pwd", "cat *"):
+                rules.append({"action": "shell", "resource": cmd, "effect": "allow"})
+        else:
             rules.append({"action": action, "resource": "*", "effect": "allow"})
-    rules.append({"action": "external_directory", "resource": "*", "effect": "allow"})
+    if not safe_shell or not actions.get("shell"):
+        rules.append({"action": "external_directory", "resource": "*", "effect": "allow"})
     cfg["permissions"] = rules
 else:
     cfg["permissions"] = []
