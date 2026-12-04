@@ -2055,7 +2055,7 @@ function updateCountdown(){
   });
 }
 function greeting(){ const h=new Date().getHours(); return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
-const NAV_GROUPS={org:['tareas','notas','horario','asistencia'],estudio:['estudiar','examenes','python','teoria'],herramientas:['atajos','ia','spotify','lyrics','opencodeperm']};
+const NAV_GROUPS={org:['tareas','notas','horario','examhorario','asistencia'],estudio:['estudiar','examenes','python','teoria'],herramientas:['atajos','ia','spotify','lyrics','opencodeperm']};
 function navGroupOpen(g,open,remember){
   const btn=$(`.nav-group[data-group="${g}"]`), sub=$(`.nav-sub[data-sub="${g}"]`);
   if(!btn||!sub)return;
