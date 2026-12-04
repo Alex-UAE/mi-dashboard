@@ -171,6 +171,10 @@
   body.xmas.mc-on .chip{border-radius:0!important;font-family:'Press Start 2P',monospace;font-size:8px}
   body.xmas.mc-on .panel-hover::before{height:4px;background:repeating-linear-gradient(90deg,#22c55e 0 12px,#ef4444 12px 24px,#fbbf24 24px 36px)}
   body.xmas.mc-on #sideProfile>div{border-radius:0!important;border:2px solid #3a3a3a}
+  .va-orb{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,var(--accent-soft),var(--panel2));border:3px solid var(--accent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 10%,transparent),0 0 30px color-mix(in srgb,var(--accent) 35%,transparent);animation:vaPulse 2.6s ease-in-out infinite}
+  @keyframes vaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .va-bubble{border-radius:1rem 1rem 1rem .3rem;background:var(--panel2);border:1px solid var(--border)}
+  .va-me{border-radius:1rem 1rem .3rem 1rem;background:var(--accent-soft);border:1px solid var(--accent)}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .task-done .task-title{text-decoration:line-through;color:#666}
   input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:var(--border)}
@@ -1831,6 +1835,43 @@ const WIDGETS = {
       <p class="text-[10px] mt-3" style="color:var(--muted)">Activa solo lo necesario: permitir comandos o Code Mode da control total de la PC. Los cambios se envían a Firebase y el monitor local los aplica.</p>
     </div>`;
   }},
+const VA_MOODS={
+  feliz:{emoji:'😊',label:'Feliz',color:'#22c55e'},
+  alegre:{emoji:'😂',label:'De buen ánimo',color:'#f59e0b'},
+  enfocado:{emoji:'🎯',label:'Enfocado',color:'#3b82f6'},
+  preocupado:{emoji:'😟',label:'Preocupado',color:'#a855f7'},
+  cansado:{emoji:'😴',label:'Cansado',color:'#64748b'},
+  orgulloso:{emoji:'🥳',label:'Orgulloso',color:'#ec4899'}
+};
+let vaState={mood:'feliz',reply:'¡Hola! Soy tu asistente. Pregúntame sobre tus exámenes, tareas o dime cómo te sientes. 😊',chat:[]}, vaDraft='';
+function vaRespond(text){
+  const t=String(text||'').toLowerCase();
+  let mood='feliz', reply='';
+  if(/hola|buenas|hi|hey/.test(t)){ mood='feliz'; reply='¡Hola, Alex! Listo para ayudarte. ¿Revisamos tus exámenes?'; }
+  else if(/chiste|broma|gracioso/.test(t)){ mood='alegre'; reply='¿Por qué el estudiante llevaba escalera? Para subir de nota... ¡sin atajos! 😄'; }
+  else if(/estres|ansios|nervi|preocup|triste|cansad/.test(t)){ mood=/cansad/.test(t)?'cansado':'preocupado'; reply='Respira hondo: un paso a la vez. Repasa 20 minutos y descansa 5. Tu calendario está bajo control. 💪'; }
+  else if(/examen|prueba|nota|simulacro/.test(t)){
+    mood='enfocado';
+    const soon=[...EXAMS,...(state.examsExtra||[])].map(e=>({...e,d:Math.ceil((new Date(e.date+'T'+e.time+':00').getTime()-Date.now())/86400000)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)[0];
+    reply=soon?`Tu próximo examen es ${soon.subject} en ${soon.d} día${soon.d===1?'':'s'}. Usa Estudiar y el simulacro 10 minutos al día. 🎯`:'No veo exámenes próximos. Aprovecha para repasar teoría. 🎯';
+  }
+  else if(/tarea|moodle|entrega/.test(t)){
+    mood='enfocado'; const p=(state.tasks||[]).filter(x=>taskStatus(x)!=='hecha');
+    reply=`Tienes ${p.length} tarea${p.length===1?'':'s'} pendiente${p.length===1?'':'s'}. Abre Tareas y ordena por fecha. ✅`;
+  }
+  else if(/consejo|tip|ayuda|estudiar/.test(t)){ mood='enfocado'; reply='Consejo: estudia con preguntas, no solo leyendo. Usa la regla 20-20-20 y repite el simulacro hasta que no fallen tus errores. 📘'; }
+  else if(/gracias|genial|perfecto|bien/.test(t)){ mood='orgulloso'; reply='¡Con gusto! Vamos paso a paso. Si quieres, dime «examen» y te resumo tu plan. 🥳'; }
+  else { mood='feliz'; reply='Puedo ayudarte con tus exámenes, tareas y ánimo. También puedo hablar de Python, Física o Cálculo. ¿Qué necesitas?'; }
+  return {mood,reply};
+}
+function vaSend(text){
+  const q=String(text||'').trim(); if(!q) return;
+  const r=vaRespond(q);
+  vaState.mood=r.mood; vaState.reply=r.reply; vaDraft='';
+  vaState.chat.push({who:'yo',text:q},{who:'ia',text:r.reply});
+  vaState.chat=vaState.chat.slice(-20);
+  renderWidgets();
+}
   teoria: { view:'teoria', title:'Teoría por materia', icon:'note', span:'md:col-span-12', render(){
     const subs=Object.keys(THEORY);
     if(!currentTheorySubject||!THEORY[currentTheorySubject]) currentTheorySubject=subs[0];
@@ -2020,13 +2061,25 @@ const WIDGETS = {
       ${resetBtn}
     </div>`;
   }},
-  ia: { view:'ia', title:'Asistente IA', icon:'sparkles', span:'md:col-span-12', render(){
-    if(!state.ai.key) return `<div class="flex flex-col sm:flex-row items-center gap-4 py-2"><div class="flex h-12 w-12 items-center justify-center rounded-xl" style="background:var(--accent-soft);color:var(--accent)">${icon('sparkles')}</div>
-      <div class="flex-1"><div class="text-sm font-bold">Activa tu asistente</div><p class="text-xs mt-1" style="color:var(--muted)">Pega una clave de Gemini en Ajustes → Seguridad e IA.</p></div>
-      <button class="btn btn-ghost btn-sm edit-only" data-act="open-ai">Configurar ahora</button></div>`;
-    return `<textarea id="aiPrompt" class="input" rows="2" placeholder="Pregúntame lo que quieras...">${esc(aiDraft)}</textarea>
-      <div class="flex items-center gap-3 mt-3"><button class="btn btn-sm" id="aiSend">${icon('send','h-4 w-4')} Preguntar</button><span class="text-[11px]" style="color:var(--muted)">Modelo: ${esc(state.ai.model)}</span></div>
-      <div id="aiResponse" class="mt-4 rounded-xl p-4 text-sm whitespace-pre-wrap ${aiReply?'':'hidden'}" style="background:var(--panel2);border:1px solid var(--border)">${esc(aiReply)}</div>`;
+  ia: { view:'ia', title:'Asistente virtual', icon:'sparkles', span:'md:col-span-12', render(){
+    const v=vaState, mood=VA_MOODS[v.mood]||VA_MOODS.feliz;
+    const quick=['Hola','¿Cómo va mi examen?','Dame un consejo','Cuéntame un chiste','Estoy estresado'];
+    return `<div class="rounded-2xl p-4" style="background:var(--panel2);border:1px solid var(--border)">
+      <div class="flex flex-col sm:flex-row items-center gap-5">
+        <div class="va-orb" style="border-color:${mood.color}">${mood.emoji}</div>
+        <div class="flex-1 w-full">
+          <div class="text-sm font-bold">Mi asistente · ${esc(mood.label)}</div>
+          <div class="va-bubble mt-2 p-3 text-sm" style="color:var(--text)">${esc(v.reply)}</div>
+          <div class="flex flex-wrap gap-2 mt-3">${quick.map(q=>`<button class="chip cursor-pointer" data-act="va-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        </div></div>
+      <div class="mt-4 flex gap-2"><input id="vaInput" class="input flex-1" placeholder="Escríbeme algo..." value="${esc(vaDraft)}"><button class="btn btn-sm" data-act="va-send">${icon('send','h-4 w-4')} Enviar</button></div>
+      ${v.chat.length?`<div class="mt-4 space-y-2 max-h-52 overflow-y-auto">${v.chat.slice(-8).map(m=>`<div class="text-[11px] p-2 ${m.who==='yo'?'va-me ml-auto':'va-bubble mr-auto'} max-w-[85%]">${m.who==='yo'?'Tú: ':'🤖 '}${esc(m.text)}</div>`).join('')}</div>`:''}
+      <details class="mt-4"><summary class="text-[11px] cursor-pointer" style="color:var(--muted)">Modo IA real (Gemini) · ${state.ai.key?'configurada':'sin clave'}</summary>
+        <div class="mt-3"><textarea id="aiPrompt" class="input" rows="2" placeholder="Pregunta avanzada...">${esc(aiDraft)}</textarea>
+          <button class="btn btn-sm mt-2" id="aiSend">${icon('send','h-4 w-4')} Preguntar a Gemini</button>
+          <div id="aiResponse" class="mt-3 rounded-xl p-3 text-sm whitespace-pre-wrap ${aiReply?'':'hidden'}" style="background:var(--panel);border:1px solid var(--border)">${esc(aiReply)}</div>
+        </div></details>
+    </div>`;
   }}
 };
 
@@ -2309,6 +2362,8 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='go-tareas') setView('tareas');
   else if(act==='open-settings') openSettings();
   else if(act==='open-profile') openSettings('perfil');
+  else if(act==='va-send') vaSend($('#vaInput')?.value||'');
+  else if(act==='va-quick') vaSend(btn.dataset.q);
   else if(act==='open-ai') openSettings('ia');
 });
 $('#widgets').addEventListener('input', e=>{
@@ -2330,6 +2385,7 @@ $('#widgets').addEventListener('input', e=>{
     save(); $('#notesStatus').textContent='Guardado ✓';
   }
 });
+$('#widgets').addEventListener('keydown', e=>{ if(e.target.id==='vaInput'&&e.key==='Enter'){ e.preventDefault(); vaSend(e.target.value); } });
 $('#widgets').addEventListener('change', async e=>{
   if(e.target.id==='remTask'){ state.notify.taskReminder=e.target.checked; save(); return; }
   if(e.target.id==='remDays'){ state.notify.examDays=+e.target.value; save(); renderWidgets(); return; }
