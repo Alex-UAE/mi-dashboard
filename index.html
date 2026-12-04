@@ -3129,9 +3129,10 @@ function mergeTombstones(a,b){
   [a||{},b||{}].forEach(src=>Object.keys(src).forEach(kind=>{ out[kind]=out[kind]||{}; Object.keys(src[kind]||{}).forEach(id=>{ out[kind][id]=Math.max(out[kind][id]||0,Number(src[kind][id])||0); }); }));
   return out;
 }
+let currentRemoteData={};
 function mergeField(key,localVal,remoteVal,mergeFn){
   if(mergeFn) return mergeFn(localVal,remoteVal);
-  const lt=Number(state.fieldTimes?.[key])||0, rt=Number(data.fieldTimes?.[key])||0;
+  const lt=Number(state.fieldTimes?.[key])||0, rt=Number(currentRemoteData.fieldTimes?.[key])||0;
   if(lt>rt) return localVal;
   if(rt>lt) return remoteVal;
   return localVal;
