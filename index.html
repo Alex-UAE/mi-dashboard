@@ -2673,10 +2673,11 @@ function updateExamCountdowns(){
 function updatePlayerProgress(){
   const t=state.lastfm?.track, fill=$('#pbFill'), el=$('#pbElapsed');
   if(!t||!fill||!el) return;
-  const secs=t.startedAt?Math.max(0,Math.floor((Date.now()-t.startedAt)/1000)):0;
+  const dur=t.duration||0;
+  if(!dur){ el.textContent='0:00'; fill.style.width='0%'; if($('#pbTotal'))$('#pbTotal').textContent='—'; return; }
+  const secs=t.startedAt?Math.max(0,Math.min(Math.floor((Date.now()-t.startedAt)/1000),Math.floor(dur/1000))):0;
   const m=Math.floor(secs/60), s=secs%60;
   el.textContent=m+':'+String(s).padStart(2,'0');
-  const dur=t.duration||240000;
   fill.style.width=Math.min(100,secs*1000/dur*100)+'%';
 }
 function saveLastFm(){
