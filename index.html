@@ -3138,6 +3138,7 @@ function mergeField(key,localVal,remoteVal,mergeFn){
   return localVal;
 }
 function applyImported(data){
+  currentRemoteData=data||{};
   const d=defaults();
   if(!data||typeof data!=='object') return;
   const order=Array.isArray(data.widgetOrder)?data.widgetOrder.filter(x=>ALL_IDS.includes(x)):[];
