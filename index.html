@@ -2150,14 +2150,14 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='set-status'){
     const t=state.tasks.find(x=>x.id===btn.dataset.id);
     if(t){
-      t.status=btn.dataset.status; delete t.done;
+      t.status=btn.dataset.status; delete t.done; t.updatedAt=nowMs(); touchField('tasks');
       if(t.status==='hecha'){ if(!t.finishedAt) t.finishedAt=new Date().toISOString(); }
       else t.finishedAt=null;
       save(); renderWidgets();
     }
   }
-  else if(act==='del-task'){ state.tasks=state.tasks.filter(t=>t.id!==btn.dataset.id); save(); renderWidgets(); }
-  else if(act==='del-shortcut'){ e.preventDefault(); e.stopPropagation(); state.shortcuts=state.shortcuts.filter(s=>s.id!==btn.dataset.id); save(); renderWidgets(); }
+  else if(act==='del-task'){ tombstone('tasks',btn.dataset.id); state.tasks=state.tasks.filter(t=>t.id!==btn.dataset.id); touchField('tasks'); save(); renderWidgets(); }
+  else if(act==='del-shortcut'){ e.preventDefault(); e.stopPropagation(); tombstone('shortcuts',btn.dataset.id); state.shortcuts=state.shortcuts.filter(s=>s.id!==btn.dataset.id); touchField('shortcuts'); save(); renderWidgets(); }
   else if(act==='del-media'){ state.media=(state.media||[]).filter(m=>m.id!==btn.dataset.id); save(); renderWidgets(); toast('Eliminado'); }
   else if(act==='cal-prev'){ calM--; if(calM<0){calM=11;calY--;} renderWidgets(); }
   else if(act==='cal-next'){ calM++; if(calM>11){calM=0;calY++;} renderWidgets(); }
@@ -2214,7 +2214,7 @@ $('#widgets').addEventListener('click', e=>{
   else if(act==='py-daily'){ startLesson(null,true); }
   else if(act==='att-status'){
     const r=(state.attendance||[]).find(x=>x.id===btn.dataset.id);
-    if(r){ r.status=btn.dataset.status; save(); renderWidgets(); toast('Asistencia actualizada'); }
+    if(r){ r.status=btn.dataset.status; r.updatedAt=nowMs(); touchField('attendance'); save(); renderWidgets(); toast('Asistencia actualizada'); }
   }
   else if(act==='del-att'){ state.attendance=(state.attendance||[]).filter(r=>r.id!==btn.dataset.id); save(); renderWidgets(); }
   else if(act==='frase-next'){ state.quote=(Number(state.quote)||0)+1; save(); renderWidgets(); }
@@ -2293,7 +2293,7 @@ $('#widgets').addEventListener('input', e=>{
       const hist=state.noteHistory||[];
       if(!hist.length || hist[hist.length-1].text!==prev) state.noteHistory=hist.concat([{text:prev,at:Date.now()}]).slice(-12);
     }
-    state.notes=el.value; state.notesAt=Date.now();
+    state.notes=el.value; state.notesAt=Date.now(); touchField('notes');
     $('#notesCount').textContent=el.value.length+' caracteres';
     save(); $('#notesStatus').textContent='Guardado ✓';
   }
@@ -2357,7 +2357,8 @@ $('#widgets').addEventListener('submit', async e=>{
         status:'pendiente', createdAt:opening?new Date(opening).toISOString():new Date().toISOString(),
         finishedAt:closing?new Date(closing).toISOString():null,
         opening:opening?new Date(opening).toISOString():null, closing:closing?new Date(closing).toISOString():null,
-        detail:(f.get('detail')||'').trim(), files });
+        detail:(f.get('detail')||'').trim(), files, updatedAt:nowMs() });
+      touchField('tasks');
     }
   }
   else if(kind==='edit-task'){
@@ -2369,7 +2370,7 @@ $('#widgets').addEventListener('submit', async e=>{
       const opening=f.get('opening')||'', closing=f.get('closing')||'';
       t.opening=opening?new Date(opening).toISOString():null;
       t.closing=closing?new Date(closing).toISOString():null;
-      t.status=f.get('status')||t.status;
+      t.status=f.get('status')||t.status; t.updatedAt=nowMs(); touchField('tasks');
       if(t.status==='hecha'){ if(!t.finishedAt) t.finishedAt=t.closing||new Date().toISOString(); }
       else t.finishedAt=null;
       t.files=t.files||[];
@@ -2390,7 +2391,7 @@ $('#widgets').addEventListener('submit', async e=>{
     const subject=f.get('subject')||'', date=f.get('date')||'', status=f.get('status')||'presente';
     if(subject&&date) state.attendance.push({id:uid(),subject,date,status});
   }
-  else if(kind==='add-shortcut'){ const n=(f.get('name')||'').trim(),u=(f.get('url')||'').trim(); if(n&&u) state.shortcuts.push({id:uid(),name:n,url:u}); }
+  else if(kind==='add-shortcut'){ const n=(f.get('name')||'').trim(),u=(f.get('url')||'').trim(); if(n&&u){ state.shortcuts.push({id:uid(),name:n,url:u,updatedAt:nowMs()}); touchField('shortcuts'); } }
   save(); renderWidgets(); toast('Agregado');
 });
 function syncOrder(visibleIds){
@@ -3012,7 +3013,7 @@ $('#bannerSoundChk').addEventListener('change', e=>{ state.profile.bannerSound=e
 $('#saveProfile').addEventListener('click', ()=>{
   state.profile.name=$('#profName').value.trim()||'Admin'; state.profile.role=$('#profRole').value.trim(); state.profile.bio=$('#profBio').value.trim();
   ['facebook','instagram','tiktok','x','youtube','whatsapp','linkedin'].forEach(n=>{ const el=$('#soc-'+n); if(el) state.social[n]=el.value.trim(); });
-  save(); renderAll(); toast('Perfil y redes guardados');
+  touchField('profile'); save(); renderAll(); toast('Perfil y redes guardados');
 });
 function renderToggles(){
   $('#widgetToggles').innerHTML=state.widgetOrder.map(id=>{ const w=WIDGETS[id]; if(!w)return '';
@@ -3072,8 +3073,8 @@ function autoAttendance(){
   if(!subject||subject==='Libre') return;
   state.attendance=state.attendance||[];
   if(state.attendance.some(r=>r.date===iso&&r.subject===subject)) return;
-  state.attendance.push({id:uid(),subject,date:iso,time:slots[idx],status:'presente'});
-  save(); if(appReady&&currentView==='asistencia') renderWidgets();
+  state.attendance.push({id:uid(),subject,date:iso,time:slots[idx],status:'presente',updatedAt:nowMs()});
+  touchField('attendance'); save(); if(appReady&&currentView==='asistencia') renderWidgets();
   toast('Asistencia registrada: '+subject+' · '+slots[idx]);
 }
 function mergeAttendance(local,remote){
