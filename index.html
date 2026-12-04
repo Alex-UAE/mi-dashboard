@@ -2820,6 +2820,13 @@ $('#addWidgetList').addEventListener('click', e=>{
 });
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='sync-clean'){
+    if(!confirm('¿Borrar historial de notas y registros antiguos de sincronización?')) return;
+    state.noteHistory=[]; state.lastSyncEvent=0;
+    Object.keys(state.examSim||{}).forEach(k=>{ state.examSim[k].score=undefined; });
+    save(); renderWidgets(); toast('Registros antiguos borrados');
+    return;
+  }
   if(b.dataset.act==='manual-save'){
     if(!canUseNetwork()){ updateFbStatus('Sin conexión o sin Wi-Fi',true); toast('Conecta el Wi-Fi para guardar'); return; }
     updateFbStatus('Guardando cambios…');
