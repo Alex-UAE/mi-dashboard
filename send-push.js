@@ -9,6 +9,15 @@ const FB = 'https://mi-dashboard-uae-default-rtdb.europe-west1.firebasedatabase.
 const keys = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.local/state/dashboard_push_keys.json'), 'utf8'));
 webpush.setVapidDetails('mailto:dashboard@local', keys.publicKey, keys.privateKey);
 const SENT_FILE = path.join(os.homedir(), '.local/state/dashboard_push_sent.json');
+const EXAMS = [
+  {id:'ex1',subject:'Física',date:'2026-12-07',time:'20:00'},
+  {id:'ex2',subject:'Cálculo diferencial',date:'2026-12-08',time:'20:00'},
+  {id:'ex3',subject:'Computación y sociedad',date:'2026-12-09',time:'18:00'},
+  {id:'ex4',subject:'Ofimática 1',date:'2026-12-09',time:'20:00'},
+  {id:'ex5',subject:'Introducción al pensamiento crítico',date:'2026-12-10',time:'18:00'},
+  {id:'ex6',subject:'Fundamentos de programación',date:'2026-12-10',time:'20:00'},
+  {id:'ex7',subject:'Lenguaje y comunicación',date:'2026-12-11',time:'20:00'}
+];
 
 async function get(p) {
   const r = await fetch(FB + p + '.json?v=' + Date.now());
@@ -48,7 +57,7 @@ async function tick() {
       });
     }
 
-    const exams = [...(data.exams || []), ...(data.examsExtra || [])];
+    const exams = [...EXAMS, ...(data.examsExtra || [])];
     const days = Number(data.notify?.examDays) || 1;
     exams.forEach(e => {
       const t = new Date(e.date + 'T' + (e.time || '08:00') + ':00').getTime();
