@@ -1970,7 +1970,7 @@ const WIDGETS = {
       <div class="grid sm:grid-cols-3 gap-3">
         <label class="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" id="remTask" ${n.taskReminder!==false?'checked':''}> Recordatorio de tareas</label>
         <div><label class="label">Avisar exámenes con</label><select id="remDays" class="input"><option value="1" ${days===1?'selected':''}>1 día antes</option><option value="3" ${days===3?'selected':''}>3 días antes</option><option value="7" ${days===7?'selected':''}>7 días antes</option></select></div>
-        <div class="flex items-end"><button class="btn btn-sm w-full" id="remTest">Probar notificación</button></div>
+        <div class="flex items-end gap-2"><button class="btn btn-sm flex-1" id="remTest">Probar notificación</button><button class="btn btn-ghost btn-sm flex-1" id="remPush">Avisos app cerrada</button></div>
       </div>
       <div class="mt-4 pt-3 border-t" style="border-color:var(--border)"><div class="text-[11px] mb-2" style="color:var(--muted)">Próximos exámenes</div>${soon.map(e=>`<div class="flex justify-between text-xs py-1"><span class="truncate">${esc(e.subject)}</span><b style="color:var(--wc)">${e.d} día${e.d===1?'':'s'}</b></div>`).join('')}</div>
       <p class="text-[10px] mt-3" style="color:var(--muted)">Los recordatorios funcionan mientras la web/app esté abierta o en segundo plano. Para avisos con la app cerrada hace falta Web Push con servidor; dime y lo agrego.</p>
