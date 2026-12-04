@@ -2987,6 +2987,7 @@ $('#bannerInput').addEventListener('change', e=>{
   r.readAsDataURL(file);
 });
 $('#removeBanner').addEventListener('click', ()=>{ state.profile.banner=''; state.profile.bannerType='image'; save(); renderSideProfile(); renderWidgets(); toast('Banner quitado'); });
+$('#bannerSoundChk').addEventListener('change', e=>{ state.profile.bannerSound=e.target.checked; save(); renderSideProfile(); renderWidgets(); toast(state.profile.bannerSound?'Sonido del banner activado':'Banner en silencio'); });
 $('#saveProfile').addEventListener('click', ()=>{
   state.profile.name=$('#profName').value.trim()||'Admin'; state.profile.role=$('#profRole').value.trim(); state.profile.bio=$('#profBio').value.trim();
   ['facebook','instagram','tiktok','x','youtube','whatsapp','linkedin'].forEach(n=>{ const el=$('#soc-'+n); if(el) state.social[n]=el.value.trim(); });
