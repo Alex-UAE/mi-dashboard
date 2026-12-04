@@ -3041,7 +3041,8 @@ $('#changePass').addEventListener('click', async ()=>{
 /* ============ Sincronización con Firebase ============ */
 function updateFbDiag(){
   const el=$('#fbDiag'); if(!el)return; const s=state.sync||{};
-  el.textContent=`Auto: ${s.autoSync?'ACTIVO':'APAGADO'} · IA: ${state.ai?.key?'CONFIGURADA':'SIN CLAVE'} · Última: ${s.lastSync?new Date(s.lastSync).toLocaleString('es-EC'):'nunca'}`;
+  const ft=state.fieldTimes||{}, t=x=>x?new Date(Number(x)).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'}):'—';
+  el.textContent=`Auto: ${s.autoSync?'ACTIVO':'APAGADO'} · Última: ${s.lastSync?new Date(s.lastSync).toLocaleString('es-EC'):'nunca'} · Tareas ${t(ft.tasks)} · Asist. ${t(ft.attendance)} · Notas ${t(ft.notes)}`;
 }
 function updateFbStatus(msg, isError){
   const el=$('#fbStatus'); if(el){ el.textContent=msg; el.style.color=isError?'#ef4444':'var(--muted)'; }
