@@ -459,7 +459,7 @@ const STORE_KEY = 'uae_dashboard_v2';
 const SESSION_KEY = 'uae_dashboard_session_v2';
 const PASSWORD_HASH = '028e50f3e67bbd8cd6e4e1663dcac080c9e38251271c44a5a140d557ad6d41bb';
 const PRESETS = [{name:'Rojo',color:'#ef4444'},{name:'Blanco',color:'#e5e5e5'},{name:'Azul',color:'#3b82f6'},{name:'Verde',color:'#22c55e'},{name:'Violeta',color:'#a855f7'},{name:'Ámbar',color:'#f59e0b'}];
-const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm'];
+const ALL_IDS = ['resumen','reloj','urgentes','tareas','notas','horario','calendario','agenda','pomodoro','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso'];
 
 const ICONS = {
   home:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10.5Z"/>',
@@ -559,7 +559,7 @@ function defaults(){
     tasks: [ {id:uid(),title:'Revisar avisos en Moodle',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null}, {id:uid(),title:'Practicar Python 30 min',date:'',priority:'media',status:'pendiente',createdAt:new Date().toISOString(),finishedAt:null} ],
     notes: 'Mis notas rápidas...', notesAt: 0, noteHistory: [],
     shortcuts: [ {id:uid(),name:'Moodle UAE',url:'https://uaevirtual.uagraria.edu.ec/my/'} ],
-    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm'],
+    widgetOrder: ['resumen','reloj','urgentes','pomodoro','tareas','notas','horario','calendario','agenda','atajos','perfil','medios','racha','python','ia','spotify','lyrics','frase','contador','asistencia','examenes','estudiar','simulacro','teoria','opencodeperm','simprogreso'],
     hiddenWidgets: [],
     placements: {},
     extraWidgets: [],
@@ -1381,6 +1381,11 @@ function theoryGraphic(type){
   };
   return wrap((bodies[type]||bodies.flow)());
 }
+const SIM_LETTER_SETS=[['a','b','c','d','e'],['A','B','C','D','E'],['1','2','3','4','5'],['α','β','γ','δ','ε']];
+function simLetters(){
+  const s=currentSimSubject?simGet(currentSimSubject):null;
+  return SIM_LETTER_SETS[Math.abs((s&&s.variant)||0)%SIM_LETTER_SETS.length];
+}
 /* ============ Widgets ============ */
 const WIDGETS = {
   resumen: { view:'inicio', title:'Resumen', icon:'chart', span:'md:col-span-12', render(){
@@ -1866,6 +1871,16 @@ const WIDGETS = {
     return `<div class="text-xs mb-4" style="color:var(--muted)">Preguntas de opción múltiple (a–e) y escritura, elegidas al azar de tus materiales de Moodle.</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cards}</div>`;
   }},
+  simprogreso: { view:'simulacro', title:'Progreso del simulacro', icon:'chart', span:'md:col-span-12', render(){
+    const sub=currentSimSubject, qs=SIM_BANK[sub]||[], sim=simGet(sub||'Física');
+    const total=qs.length||60, answered=Object.keys(sim.answers||{}).length;
+    const pct=Math.round(answered/total*100), done=sim.done?100:pct;
+    return `<div class="rounded-xl p-3" style="background:var(--panel2);border:1px solid var(--border)">
+      <div class="flex items-center justify-between text-[11px] mb-2"><span style="color:var(--muted)">Progreso de ${esc(sub||'—')}</span><b style="color:var(--wc)">${done}% · ${answered}/${total}</b></div>
+      <div class="h-2.5 rounded-full overflow-hidden" style="background:var(--border)"><div class="progress-fill" style="width:${done}%"></div></div>
+      <div class="text-[10px] mt-2" style="color:var(--muted)">Literal actual: ${simLetters().join(' · ')} · se cambia al repetir el simulacro</div>
+    </div>`;
+  }},
   simulacro: { view:'simulacro', title:'Simulacro de examen', icon:'code', span:'md:col-span-12', render(){
     const sub=currentSimSubject, sim=(state.examSim||{})[sub]||{answers:{},current:0,done:false};
     const qs=SIM_BANK[sub]||[], exam=EXAMS.find(e=>e.subject===sub)||{date:'2026-12-07',time:'20:00'};
@@ -1892,8 +1907,8 @@ const WIDGETS = {
         <div class="text-xs font-semibold mb-2">${i+1}. ${esc(q.q)}</div>
         ${q.code?`<pre class="mb-2 rounded-lg p-2.5 text-[11px] leading-relaxed whitespace-pre-wrap overflow-x-auto" style="background:#000;border:1px solid var(--border);color:#a7f3d0">${esc(q.code)}</pre>`:''}
         ${q.graphic?`<div class="mb-2 rounded-lg p-3 flex justify-center" style="background:#fff">${q.graphic}</div>`:''}
-        <div class="grid gap-1">${q.o.map((o,n)=>`<button data-act="sim-ans" data-i="${i}" data-n="${n}" ${i<sim.current?'disabled':''} class="text-left rounded px-2 py-1.5 text-[11px] border" style="background:${ans===n?'var(--accent-soft)':'transparent'};color:${ans===n?'var(--text)':'var(--muted)'};border-color:${ans===n?'var(--accent)':'var(--border)'}">${STUDY_LETTERS[n]}) ${esc(o)}</button>`).join('')}</div>
-        ${i<sim.current?`<div class="text-[10px] mt-1" style="color:#22c55e">✓ Respondida (no se puede repetir)</div>`:''}
+        <div class="grid gap-1">${q.o.map((o,n)=>`<button data-act="sim-ans" data-i="${i}" data-n="${n}" ${i<sim.current?'disabled':''} class="text-left rounded px-2 py-1.5 text-[11px] border" style="background:${ans===n?'var(--accent-soft)':'transparent'};color:${ans===n?'var(--text)':'var(--muted)'};border-color:${ans===n?'var(--accent)':'var(--border)'}">${simLetters()[n]}) ${esc(o)}</button>`).join('')}</div>
+        ${i<sim.current?`<div class="text-[10px] mt-1" style="color:${ans===q.a?'#22c55e':'#ef4444'}">${ans===q.a?'✓ Correcta':'✗ Incorrecta · respuesta '+simLetters()[q.a]+') '+esc(q.o[q.a])} · no se puede repetir</div>`:''}
       </div>`;
     }).join('')}</div>
     <div class="flex flex-wrap gap-2 mt-5">
