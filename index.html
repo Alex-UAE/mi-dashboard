@@ -2991,7 +2991,7 @@ function applyImported(data){
     spotify: data.spotify?.access ? {...d.spotify,...(data.spotify||{})} : {...d.spotify,...(state.spotify||{})},
     lyrics: {...d.lyrics,...(data.lyrics||{})},
     christmas: {...d.christmas,...(data.christmas||{})},
-    opencodePerms: (data.opencodePerms?.updatedAt||0) > (state.opencodePerms?.updatedAt||0) ? {...data.opencodePerms} : (state.opencodePerms||{})
+    opencodePerms: (data.opencodePerms?.updatedAt||0) > (state.opencodePerms?.updatedAt||0) ? {...data.opencodePerms} : (state.opencodePerms||{}),
     noteHistory: mergeNoteHistory(state.noteHistory,data.noteHistory),
     ...(()=>{ const nm=mergeNotes(state,data); return {notes:nm.notes,notesAt:nm.notesAt}; })() };
   if (norm(state) !== before && appReady) renderAll();
